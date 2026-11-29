@@ -1,1 +1,10 @@
+fonts/PressStart2P-Regular.ttf
 libgdx.png
+music/previews/power_trip_preview.ogg
+sprites/song_selection/selection_animation.png
+sprites/start_screen/arcade_animation.png
+sprites/start_screen/arcade_content.gif
+sprites/start_screen/arcade_frame.png
+sprites/start_screen/background.png
+sprites/start_screen/foreground_moving.png
+sprites/start_screen/foreground_static.png
