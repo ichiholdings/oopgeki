@@ -1,5 +1,8 @@
 package com.oopgeki.frontend.screens;
 
+import com.oopgeki.frontend.audio.BackgroundMusicManager;
+import com.oopgeki.frontend.audio.SoundEffectManager;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
@@ -53,13 +56,36 @@ public class StartScreen implements Disposable {
     // Song selection
     private SongSelectionScreen songSelectionScreen;
 
-    public StartScreen() {
+    // Arcade transition
+    private ArcadeTransition arcadeTransition;
+
+    private final BackgroundMusicManager backgroundMusicManager;
+    private final SoundEffectManager soundEffectManager;
+
+    public StartScreen(
+        BackgroundMusicManager backgroundMusicManager,
+        SoundEffectManager soundEffectManager
+    ) {
+        this.backgroundMusicManager = backgroundMusicManager;
+        this.soundEffectManager = soundEffectManager;
 
         loadTextures();
         loadArcadeAnimation();
         loadFont();
 
-        songSelectionScreen = new SongSelectionScreen();
+        // Inisialisasi arcade transition
+        arcadeTransition = new ArcadeTransition();
+
+        // Inisialisasi song selection
+        songSelectionScreen = new SongSelectionScreen(
+            backgroundMusicManager,
+            soundEffectManager
+        );
+
+        // Callback ketika player memilih YES
+        songSelectionScreen.setOnYesConfirmed(
+            arcadeTransition::start
+        );
     }
 
     private void loadTextures() {
@@ -150,13 +176,25 @@ public class StartScreen implements Disposable {
 
     private void handleInput() {
 
+        // Mengunci input selama arcade transition
+        if (arcadeTransition.isActive()
+            || arcadeTransition.isFinished()) {
+            return;
+        }
+
         if (arcadeState == ArcadeState.START_SCREEN) {
 
             if (Gdx.input.isKeyJustPressed(Input.Keys.ANY_KEY)) {
 
-                // Reset sebelum masuk Song Selection
+                // SFX Press Any Key
+                soundEffectManager.playMenuMove();
+
                 songSelectionScreen.resetSelection();
 
+                // Mengurangi volume main BGM
+                backgroundMusicManager.setVolume(0.25f);
+
+                // Masuk ke Song Selection
                 arcadeState = ArcadeState.SONG_SELECTION;
             }
 
@@ -166,13 +204,19 @@ public class StartScreen implements Disposable {
                 Gdx.input.isKeyJustPressed(Input.Keys.A)
                     || Gdx.input.isKeyJustPressed(Input.Keys.LEFT);
 
-            // Kembali ke Start Screen jika difficulty tertutup
             if (left && !songSelectionScreen.isDifficultyExpanded()) {
 
-                // Reset seluruh pemilihan lagu
+                // SFX Back
+                soundEffectManager.playMenuMove();
+
                 songSelectionScreen.resetSelection();
 
+                // Kembali ke Start Screen
                 arcadeState = ArcadeState.START_SCREEN;
+
+                // Mengembalikan volume main BGM
+                backgroundMusicManager.setVolume(0.5f);
+                backgroundMusicManager.play();
 
                 // Reset animasi Start Screen
                 animationTime = 0f;
@@ -200,6 +244,11 @@ public class StartScreen implements Disposable {
                 showText = !showText;
                 blinkTimer -= 0.7f;
             }
+        }
+
+        // Update arcade transition
+        if (arcadeTransition.isActive()) {
+            arcadeTransition.update(delta);
         }
     }
 
@@ -246,6 +295,9 @@ public class StartScreen implements Disposable {
             movingWidth,
             movingHeight
         );
+
+        // Layer 6: Arcade Focus Blackout
+        arcadeTransition.renderScreenEffect(batch);
     }
 
     private void renderArcadeContent(
@@ -253,25 +305,33 @@ public class StartScreen implements Disposable {
         float delta
     ) {
 
+        // Transisi aktif atau sudah selesai
+        if (arcadeTransition.isActive()
+            || arcadeTransition.isFinished()) {
+
+            arcadeTransition.render(batch);
+            return;
+        }
+
+        // Start Screen
         if (arcadeState == ArcadeState.START_SCREEN) {
 
-            // Ambil frame animasi Start Screen
             TextureRegion currentFrame =
                 arcadeAnimation.getKeyFrame(animationTime);
 
             batch.draw(
                 currentFrame,
-                0, 0,
+                0,
+                0,
                 SCREEN_WIDTH,
                 SCREEN_HEIGHT
             );
 
-            // Tampilkan tulisan berkedip
             renderStartPrompt(batch);
 
         } else {
 
-            // Tampilkan animasi song selection
+            // Song Selection
             songSelectionScreen.render(batch, delta);
         }
     }
@@ -316,5 +376,7 @@ public class StartScreen implements Disposable {
         pixelFont.dispose();
 
         songSelectionScreen.dispose();
+
+        arcadeTransition.dispose();
     }
 }

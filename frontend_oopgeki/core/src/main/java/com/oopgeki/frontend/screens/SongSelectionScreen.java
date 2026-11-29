@@ -1,6 +1,8 @@
 package com.oopgeki.frontend.screens;
 
 import com.oopgeki.frontend.audio.SongPreviewManager;
+import com.oopgeki.frontend.audio.BackgroundMusicManager;
+import com.oopgeki.frontend.audio.SoundEffectManager;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -89,6 +91,12 @@ public class SongSelectionScreen implements Disposable {
     private final SongPreviewManager previewManager =
         new SongPreviewManager();
 
+    private final BackgroundMusicManager backgroundMusicManager;
+    private final SoundEffectManager soundEffectManager;
+
+    // Callback untuk memulai arcade transition
+    private Runnable onYesConfirmed;
+
     // Lokasi audio preview setiap lagu
     private final String[] previewPaths = {
         "music/previews/power_trip_preview.ogg",
@@ -132,9 +140,19 @@ public class SongSelectionScreen implements Disposable {
     private static final float PADDING_LEFT = 30f;
     private static final float PADDING_TOP = 25f;
 
-    public SongSelectionScreen() {
+    public SongSelectionScreen(
+        BackgroundMusicManager backgroundMusicManager,
+        SoundEffectManager soundEffectManager
+    ) {
+        this.backgroundMusicManager = backgroundMusicManager;
+        this.soundEffectManager = soundEffectManager;
+
         loadAnimation();
         loadFont();
+    }
+
+    public void setOnYesConfirmed(Runnable callback) {
+        this.onYesConfirmed = callback;
     }
 
     private void loadAnimation() {
@@ -213,27 +231,42 @@ public class SongSelectionScreen implements Disposable {
             Gdx.input.isKeyJustPressed(Input.Keys.ENTER)
                 || Gdx.input.isKeyJustPressed(Input.Keys.SPACE);
 
+        // Menggeser pilihan ke YES
         if (left) {
 
-            // Memilih YES
+            if (!readyYesSelected) {
+                soundEffectManager.playReadyMove();
+            }
+
             readyYesSelected = true;
 
-        } else if (right) {
+        }
 
-            // Memilih NO
+        // Menggeser pilihan ke NO
+        else if (right) {
+
+            if (readyYesSelected) {
+                soundEffectManager.playReadyMove();
+            }
+
             readyYesSelected = false;
 
-        } else if (confirm) {
+        }
+
+        // Konfirmasi pilihan
+        else if (confirm) {
+
+            soundEffectManager.playMenuMove();
 
             if (readyYesSelected) {
 
-                // Konfirmasi untuk memulai gameplay
-                Gdx.app.log(
-                    "Gameplay",
-                    "Starting " + songs[selectedIndex]
-                        + " - "
-                        + difficulties[selectedIndex][selectedDifficulty]
-                );
+                // Menghentikan song preview
+                previewManager.stopPreview();
+
+                // Memulai arcade transition
+                if (onYesConfirmed != null) {
+                    onYesConfirmed.run();
+                }
 
             } else {
 
@@ -269,12 +302,15 @@ public class SongSelectionScreen implements Disposable {
             Gdx.input.isKeyJustPressed(Input.Keys.A)
                 || Gdx.input.isKeyJustPressed(Input.Keys.LEFT);
 
+        // DIFFICULTY SELECTION
         if (difficultyExpanded) {
 
             int count = difficulties[selectedIndex].length;
 
-            // Menutup difficulty tanpa mengganti lagu
+            // Menutup daftar difficulty
             if (left) {
+
+                soundEffectManager.playMenuMove();
 
                 closeDifficulty();
 
@@ -282,6 +318,8 @@ public class SongSelectionScreen implements Disposable {
 
             // Memilih difficulty sebelumnya
             else if (up) {
+
+                soundEffectManager.playMenuMove();
 
                 selectedDifficulty =
                     (selectedDifficulty - 1 + count) % count;
@@ -293,6 +331,8 @@ public class SongSelectionScreen implements Disposable {
             // Memilih difficulty berikutnya
             else if (down) {
 
+                soundEffectManager.playMenuMove();
+
                 selectedDifficulty =
                     (selectedDifficulty + 1) % count;
 
@@ -300,45 +340,49 @@ public class SongSelectionScreen implements Disposable {
 
             }
 
-            // Konfirmasi lagu dan difficulty
+            // Konfirmasi difficulty
             else if (right && !songConfirmed) {
+
+                soundEffectManager.playMenuConfirm();
 
                 songConfirmed = true;
 
                 // Membuka Ready Screen
                 readyScreen = true;
 
-                // YES otomatis terpilih
                 readyYesSelected = true;
 
-                // Reset skala pilihan
                 yesScale = 1.25f;
                 noScale = 1f;
             }
 
-            // Mengunci pemilihan lagu selama difficulty terbuka
             return;
         }
 
+        // SONG SELECTION
         // Memilih lagu sebelumnya
         if (up) {
+
+            soundEffectManager.playMenuMove();
 
             selectedIndex =
                 (selectedIndex - 1 + songs.length)
                     % songs.length;
-
         }
 
         // Memilih lagu berikutnya
         else if (down) {
 
+            soundEffectManager.playMenuMove();
+
             selectedIndex =
                 (selectedIndex + 1) % songs.length;
-
         }
 
-        // Membuka difficulty lagu terpilih
+        // Membuka daftar difficulty
         else if (right) {
+
+            soundEffectManager.playLevelOpen();
 
             difficultyExpanded = true;
             selectedDifficulty = 0;
@@ -359,6 +403,27 @@ public class SongSelectionScreen implements Disposable {
         }
     }
 
+    private void updateBackgroundMusic() {
+
+        if (readyScreen) {
+
+            // Mematikan BGM selama berada di YES/NO
+            backgroundMusicManager.setVolume(0f);
+
+            if (backgroundMusicManager.isPlaying()) {
+                backgroundMusicManager.stop();
+            }
+
+        } else {
+
+            // Volume BGM selama pemilihan lagu dan difficulty
+            backgroundMusicManager.setVolume(0.25f);
+
+            // Memastikan BGM tetap dimainkan
+            backgroundMusicManager.play();
+        }
+    }
+
     private void updateMarquee(float delta) {
 
         // Reset animasi ketika lagu berubah
@@ -375,6 +440,9 @@ public class SongSelectionScreen implements Disposable {
     private void update(float delta) {
 
         animationTime += delta;
+
+        // Mengatur BGM berdasarkan kondisi menu
+        updateBackgroundMusic();
 
         // Memperbarui audio preview
         updatePreview();
