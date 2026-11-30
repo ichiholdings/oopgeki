@@ -30,6 +30,7 @@ public class Notes extends GameObject {
     public Notes(int score, float x, float y,
                  float width, float height, float speed) {
 
+    public Notes(int score) {
         this.score = score;
         this.x = x;
         this.y = y;
