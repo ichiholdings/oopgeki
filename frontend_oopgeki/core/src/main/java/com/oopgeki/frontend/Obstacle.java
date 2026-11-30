@@ -8,28 +8,13 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 
 public class Obstacle extends GameObject {
-    private String name;
-    private int hp;
-    private float speed;
+    private final String name;
+    private float speed = 400f;
+    private boolean hitPlayer;
     private static Texture whitePixel;
-    private float x, y;
-    private float width, height;
 
     public Obstacle(String name) {
-        this.name = name;
-        this.x = 160;
-        this.y = 430;
-        this.width = 30f;
-        this.height = 50f;
-        this.speed = 120f;
-
-        if (whitePixel == null) {
-            Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-            pixmap.setColor(Color.WHITE);
-            pixmap.fill();
-            whitePixel = new Texture(pixmap);
-            pixmap.dispose();
-        }
+        this(name, 160, 430, 30f, 100f);
     }
 
     public Obstacle(String name, float x, float y, float width, float height) {
@@ -38,8 +23,6 @@ public class Obstacle extends GameObject {
         this.y = y;
         this.width = width;
         this.height = height;
-        this.speed = 120f;
-
         if (whitePixel == null) {
             Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
             pixmap.setColor(Color.WHITE);
@@ -49,24 +32,28 @@ public class Obstacle extends GameObject {
         }
     }
 
+    @Override
     public void update() {
-        // Move downwards over time (falling)
         y -= speed * Gdx.graphics.getDeltaTime();
     }
 
+    @Override
     public void render(SpriteBatch batch) {
-        // Render obstacles in red to distinguish them from the player
         batch.setColor(Color.RED);
         batch.draw(whitePixel, x, y, width, height);
-        batch.setColor(Color.WHITE); // Reset color
+        batch.setColor(Color.WHITE);
     }
 
+    @Override
     public boolean isOutOfBounds() {
-        // Check if the obstacle has fallen completely off the bottom of the screen
         return y + height < 0;
     }
 
     public Rectangle getHitbox() {
         return new Rectangle(x, y, width, height);
     }
+
+    public boolean hasHitPlayer() { return hitPlayer; }
+
+    public void setHitPlayer(boolean hitPlayer) { this.hitPlayer = hitPlayer; }
 }

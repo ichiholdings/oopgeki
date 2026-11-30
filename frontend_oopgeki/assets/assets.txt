@@ -15,3 +15,7 @@ sprites/start_screen/arcade_frame.png
 sprites/start_screen/background.png
 sprites/start_screen/foreground_moving.png
 sprites/start_screen/foreground_static.png
+bgm_Catastrophe in Bhava-agra.wav
+charts/Tutorial.json
+libgdx.png
+sfx_items_pickup.wav
