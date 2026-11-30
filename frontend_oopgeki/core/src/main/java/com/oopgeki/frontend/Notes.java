@@ -1,69 +1,146 @@
+
 package com.oopgeki.frontend;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-
-
 public class Notes extends GameObject {
+
     private int score;
-    private float x;
-    private float y;
-    private float width;
-    private float height;
+    private float x, y;
+    private float width, height;
     private float speed;
+
     private static Texture whitePixel;
 
-    public Notes(int score, float x, float y, float width, float height, float speed){
+    // Scoring and animation
+    private boolean scored = false;
+    private int scoredPoints = 0;
+
+    private float alpha = 1f;
+    private float fadeTimer = 0f;
+    private final float fadeDuration = 0.35f;
+
+    private Color noteColor = Color.CYAN;
+
+    public Notes(int score, float x, float y,
+                 float width, float height, float speed) {
+
         this.score = score;
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.speed = speed;
+
         if (whitePixel == null) {
             Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
             pixmap.setColor(Color.WHITE);
             pixmap.fill();
+
             whitePixel = new Texture(pixmap);
             pixmap.dispose();
         }
     }
 
-    public void update(){
-        y -= speed * Gdx.graphics.getDeltaTime();
+    @Override
+    public void update() {
+
+        float delta = Gdx.graphics.getDeltaTime();
+
+        if (!scored) {
+            // Normal falling movement
+            y -= speed * delta;
+        } else {
+            // Fade animation after scoring
+            fadeTimer += delta;
+
+            alpha = Math.max(
+                0f,
+                1f - (fadeTimer / fadeDuration)
+            );
+        }
     }
 
-    public void render(SpriteBatch batch){
-        batch.setColor(Color.CYAN);
+    @Override
+    public void render(SpriteBatch batch) {
+
+        batch.setColor(
+            noteColor.r,
+            noteColor.g,
+            noteColor.b,
+            alpha
+        );
+
         batch.draw(whitePixel, x, y, width, height);
+
+        // Reset batch color for other objects
+        batch.setColor(Color.WHITE);
+    }
+
+    // Called when the note is successfully hit
+    public void setScored(int points) {
+
+        if (scored) return;
+
+        scored = true;
+        scoredPoints = points;
+
+        // Select color based on score
+        switch (points) {
+            case 3:
+                noteColor = Color.YELLOW;
+                break;
+
+            case 2:
+                noteColor = Color.GREEN;
+                break;
+
+            case 1:
+            default:
+                noteColor = Color.CYAN;
+                break;
+        }
+
+        // Start fade animation
+        fadeTimer = 0f;
+        alpha = 1f;
+    }
+
+    public boolean hasScored() {
+        return scored;
+    }
+
+    public boolean isFadeComplete() {
+        return scored && alpha <= 0f;
+    }
+
+    public int getScoredPoints() {
+        return scoredPoints;
     }
 
     public Rectangle getHitbox() {
         return new Rectangle(x, y, width, height);
     }
 
-    public boolean hitboxInRange(){
+    public boolean hitboxInRange() {
         Rectangle currentHitbox = getHitbox();
-        if (currentHitbox.getY() > 20 && currentHitbox.getY() < 60){
-            return true;
-        }
-        else {
-            return false;
-        }
+
+        return currentHitbox.getY() > 20
+            && currentHitbox.getY() < 60;
     }
 
-    public int getScore(){ return score; }
-    public float getX(){ return x; }
-    public float getY(){ return y; }
-    public float getWidth(){ return width; }
-    public float getHeight(){ return height; }
-    public float getSpeed(){ return speed; }
+    public int getScore() { return score; }
+    public float getX() { return x; }
+    public float getY() { return y; }
+    public float getWidth() { return width; }
+    public float getHeight() { return height; }
+    public float getSpeed() { return speed; }
+
     public void setScore(int score) { this.score = score; }
     public void setX(float x) { this.x = x; }
     public void setY(float y) { this.y = y; }
