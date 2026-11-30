@@ -1,63 +1,102 @@
 package com.oopgeki.frontend;
 
 import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.oopgeki.frontend.commands.Command;
+import com.oopgeki.frontend.commands.InputHandler;
+import com.oopgeki.frontend.systems.SoundManager;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
+import java.util.Random;
 
 public class Main extends ApplicationAdapter {
     private SpriteBatch batch;
     private List<GameObject> entities;
+    private InputHandler inputHandler;
+    private Player player;
+
+    private Random random = new Random();
+
+    private float spawnTimer = 0f;
+    private float spawnInterval = 0.5f; // Spawn every 1.5 seconds
+
+    private float obstacleWidth = 30f;
+    private float obstacleHeight = 100f;
+
+    private void spawnObstacle() {
+        float screenWidth = Gdx.graphics.getWidth();
+
+        int lanes = 8;
+
+        float laneWidth = screenWidth / lanes;
+
+        int randomLane = random.nextInt(lanes);
+        float randomX = randomLane * laneWidth + (laneWidth - obstacleWidth) / 2f;
+        entities.add(new Obstacle("Obs", randomX, Gdx.graphics.getHeight(), obstacleWidth, obstacleHeight));
+        entities.add(new Notes(300, randomX, 850, 50f, 35f, 250f));
+    }
 
     @Override
     public void create() {
         batch = new SpriteBatch();
 
+        inputHandler = new InputHandler();
+
         entities = new ArrayList<>();
 
-        entities.add(new Player("Reimu Hakurei"));
-        entities.add(new Obstacle("Antek-Antek Asing", 100, 430, 30f,50f));
-        entities.add(new Obstacle("Antek-Antek Asing", 180, 400, 30f,50f));
-        entities.add(new Obstacle("Antek-Antek Asing", 270, 450, 30f,50f));
+        player = new Player("Reimu Hakurei");
+        entities.add(player);
+
+        SoundManager.getInstance().init();
+        SoundManager.getInstance().playBGM();
+
     }
 
     @Override
     public void render() {
-        // Update all entities (handles player movement and obstacle falling)
-        for (GameObject GameObject : entities) {
-            GameObject.update();
+        float delta = Gdx.graphics.getDeltaTime();
+
+        // Handle keyboard input
+        List<Command> commands = inputHandler.handleInput(delta);
+
+        // Execute commands on the player
+        for (Command command : commands) {
+            command.execute(player, delta);
         }
 
-        // Remove off-screen obstacles safely using an Iterator
-        Iterator<GameObject> iterator = entities.iterator();
-        while (iterator.hasNext()) {
-            GameObject GameObject = iterator.next();
-            if (GameObject.isOutOfBounds()) {
-                iterator.remove();
-            }
+        // Handle obstacle spawning
+        spawnTimer += delta;
 
-            // Check if entity is an Obstacle and collides with the Player
-            if (GameObject instanceof Obstacle obstacle) {
-                boolean collided = false;
+        if (spawnTimer >= spawnInterval) {
+            spawnObstacle();
+            spawnTimer = 0f;
+        }
+
+        // Update entities
+        for (GameObject entity : entities) {
+            entity.update();
+        }
+
+        for (GameObject entity : entities) {
+            if (entity instanceof Obstacle obstacle) {
                 for (GameObject other : entities) {
-                    if (other instanceof Player player) {
-                        if (obstacle.getHitbox().overlaps(player.getHitbox())) {
-                            System.out.println("Collision detected with obstacle!");
-                            // Handle damage, game over, or score penalty here
-                            collided = true;
-                            break;
-                        }
-
+                    if (other instanceof Player player && obstacle.getHitbox().overlaps(player.getHitbox())) {
+                        System.out.println("Collision detected with obstacle!");
+                        break;
                     }
                 }
-                // If it hit the player, remove it immediately so it doesn't spam
-                if (collided) {
-                    iterator.remove();
-                    continue; // Skip the out-of-bounds check for this removed item
+            }
+        }
+
+        for (GameObject entity : entities) {
+            if (entity instanceof Notes notes) {
+                if (Gdx.input.isKeyJustPressed(Input.Keys.Q) && notes.hitboxInRange()){
+                    System.out.println("MASUK");
+                    SoundManager.getInstance().playItemPickup();
                 }
             }
         }

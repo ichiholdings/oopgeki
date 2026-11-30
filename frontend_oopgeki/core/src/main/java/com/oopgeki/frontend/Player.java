@@ -20,7 +20,8 @@ public class Player extends GameObject {
     // Position coordinates
     private float x = 30;
     private float y = 50;
-    private float width, height;
+    private float width = 20f;
+    private float height = 20f;
 
     // Speed variable (pixels per second)
     private float speed = 300f;
@@ -57,19 +58,13 @@ public class Player extends GameObject {
         batch.draw(whitePixel, x, y, 20, 20);
     }
 
-    public void move(float amount) {
-        x += amount * speed * Gdx.graphics.getDeltaTime();
+    public void move(float amount, float delta) {
+        x += amount * speed * delta;
     }
 
     @Override
     public void update() {
-        // Handle input directly inside update()
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) {
-            x -= speed * Gdx.graphics.getDeltaTime();
-        }
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) {
-            x += speed * Gdx.graphics.getDeltaTime();
-        }
+
     }
 
     public Rectangle getHitbox() {
