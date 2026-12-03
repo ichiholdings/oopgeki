@@ -90,8 +90,8 @@
         },
         "lane": {
           "type": "string",
-          "enum": ["LEFT", "RIGHT"],
-          "description": "LEFT is the S key; RIGHT is the D key."
+          "enum": ["LEFT", "MID_LEFT", "MID_RIGHT", "RIGHT"],
+          "description": "Lane from left to right. Mapped to D, F, J, K in gameplay."
         }
       }
     },

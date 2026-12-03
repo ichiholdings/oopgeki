@@ -1,19 +1,19 @@
-
 package com.oopgeki.frontend;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
+import com.oopgeki.frontend.chart.Lane;
 
 public class Notes extends GameObject {
 
     private int score;
-    private float x, y;
-    private float width, height;
     private float speed;
+    private final Lane lane;
+    private final float hitTimeSeconds;
+    private float missWindowSeconds = 0.18f;
 
     private static Texture whitePixel;
 
@@ -27,10 +27,12 @@ public class Notes extends GameObject {
 
     private Color noteColor = Color.CYAN;
 
-    public Notes(int score, float x, float y,
+    public Notes(int score, Lane lane, float hitTimeSeconds, float x, float y,
                  float width, float height, float speed) {
 
         this.score = score;
+        this.lane = lane;
+        this.hitTimeSeconds = hitTimeSeconds;
         this.x = x;
         this.y = y;
         this.width = width;
@@ -48,9 +50,7 @@ public class Notes extends GameObject {
     }
 
     @Override
-    public void update() {
-
-        float delta = Gdx.graphics.getDeltaTime();
+    public void update(float delta) {
 
         if (!scored) {
             // Normal falling movement
@@ -119,6 +119,10 @@ public class Notes extends GameObject {
         return scored && alpha <= 0f;
     }
 
+    public boolean isMissed(float songTimeSeconds) {
+        return !scored && songTimeSeconds > hitTimeSeconds + missWindowSeconds;
+    }
+
     public int getScoredPoints() {
         return scoredPoints;
     }
@@ -127,14 +131,14 @@ public class Notes extends GameObject {
         return new Rectangle(x, y, width, height);
     }
 
-    public boolean hitboxInRange() {
-        Rectangle currentHitbox = getHitbox();
-
-        return currentHitbox.getY() > 20
-            && currentHitbox.getY() < 60;
+    @Override
+    public boolean isOutOfBounds() {
+        return y + height < 0;
     }
 
     public int getScore() { return score; }
+    public Lane getLane() { return lane; }
+    public float getHitTimeSeconds() { return hitTimeSeconds; }
     public float getX() { return x; }
     public float getY() { return y; }
     public float getWidth() { return width; }

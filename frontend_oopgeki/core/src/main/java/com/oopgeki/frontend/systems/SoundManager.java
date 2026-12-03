@@ -61,7 +61,7 @@ public class SoundManager {
         }
     }
 
-    public void playMusic(String key, float volume, boolean looping) {
+    public boolean playMusic(String key, float volume, boolean looping) {
         if (currentBGM != null && currentBGM.isPlaying()) {
             currentBGM.stop();
         }
@@ -69,9 +69,31 @@ public class SoundManager {
         if (music != null) {
             music.setLooping(looping);
             music.setVolume(volume);
+            music.setPosition(0f);
             music.play();
             currentBGM = music;
+            return true;
         }
+        return false;
+    }
+
+    public void stopMusic() {
+        if (currentBGM != null) {
+            currentBGM.stop();
+            currentBGM = null;
+        }
+    }
+
+    public float getMusicPosition() {
+        return currentBGM == null ? 0f : currentBGM.getPosition();
+    }
+
+    public boolean isMusicPlaying() {
+        return currentBGM != null && currentBGM.isPlaying();
+    }
+
+    public boolean hasMusic(String key) {
+        return musicMap.containsKey(key);
     }
 
     public void playBGM() {
@@ -83,8 +105,6 @@ public class SoundManager {
     }
 
     public void init() {
-        loadMusic("bgm", "bgm_Catastrophe in Bhava-agra.wav");
-
         loadSound("sfx_enemy_die", "sfx_enemy_death.wav");
         loadSound("sfx_shoot", "sfx_gunshot.wav");
         loadSound("sfx_item_pickup", "sfx_items_pickup.wav");
@@ -102,6 +122,7 @@ public class SoundManager {
         }
         soundMap.clear();
         musicMap.clear();
+        currentBGM = null;
     }
 }
 

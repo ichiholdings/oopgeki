@@ -48,9 +48,9 @@ A chart is a hand-written JSON file that describes when notes and bullets appear
 | `artist` | string | no | `"Unknown"` | Display name. |
 | `audio` | string | yes | - | Path under `assets/`, for example `audio/song.ogg`. |
 | `bpm` | number | yes | - | Quarter-note beats per minute, `> 0`. Constant for the whole chart. |
-| `offset` | number | no | `0` | Seconds into the audio where beat 0 occurs, `>= 0`. |
+| `offset` | number | no | `0` | Seconds into the audio where beat 0 (the first beat) occurs, `>= 0`. Use `0` when the song starts on the first beat. |
 | `difficulty` | string | no | `"Normal"` | Display name. Not interpreted by the loader. |
-| `noteSpeed` | number | no | `520` | Suggested note fall speed, pixels per second. Gameplay may override. |
+| `noteSpeed` | number | no | `520` | Note fall speed, pixels per second. Used by gameplay to derive spawn times. |
 | `bulletSpeed` | number | no | `220` | Default bullet speed, pixels per second. |
 | `bulletDamage` | integer | no | `10` | Default bullet damage. |
 | `notes` | array | no | `[]` | Note events. May be omitted, but may not be `null`. |
@@ -63,9 +63,10 @@ Unknown fields are ignored by the loader. The schema rejects them anyway, so a t
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `beat` | number | yes | `>= 0`; fractional values allowed. |
-| `lane` | string | yes | `"LEFT"` or `"RIGHT"`, uppercase. |
+| `lane` | string | yes | `"LEFT"`, `"MID_LEFT"`, `"MID_RIGHT"`, or `"RIGHT"`, uppercase. |
 
-- `LEFT` maps to the `S` key; `RIGHT` maps to the `D` key.
+- The four lanes, left to right, map to the `D`, `F`, `J`, and `K` keys.
+- The player moves with `S`/`L` or the left/right arrow keys.
 - `beat` is when the note should reach the hit line.
 - Two notes in the same lane at the same beat are invalid, because one key press cannot hit both. The same beat in different lanes is valid and is how chords are written.
 - No `beat` ordering is required in the file; the loader sorts by beat after validation.
@@ -90,10 +91,11 @@ Unknown fields are ignored by the loader. The schema rejects them anyway, so a t
 seconds(beat) = offset + beat * (60 / bpm)
 ```
 
-At 150 BPM one beat is 0.4 seconds. With `offset: 0.0`, beat 8 lands at 3.2 seconds. With `offset: 0.5`, the same beat lands at 3.7 seconds.
+Beat 0 is the first beat of the song. At 150 BPM one beat is 0.4 seconds. With `offset: 0.0`, beat 0 lands at 0.0 seconds and beat 8 at 3.2 seconds. With `offset: 0.5`, beat 0 lands at 0.5 seconds and beat 8 at 3.7 seconds.
 
-- `offset` is the audio time at which beat 0 occurs. Increase it if the first beat is late relative to the music.
-- Leave the first few beats empty so events have time to travel on screen before they must be hit. At 150 BPM, starting at beat 8 gives roughly 3.2 seconds of lead-in.
+- `offset` is the audio time at which beat 0 occurs. Set it to `0` when the audio starts on the first beat; increase it if the first beat is late relative to the start of the audio file.
+- Gameplay adds a two-second silent pre-roll after the player presses ENTER. The chart clock starts two seconds before the chart start and gameplay runs normally, so notes with early beats are already falling when the song starts. The audio begins when the pre-roll reaches the chart start, which lets even beat-0 notes be played.
+- Leave the first few beats empty if you want a longer gap before the action. At 150 BPM, starting at beat 8 gives roughly 3.2 seconds of lead-in.
 - Because BPM is constant in version 1, beat order is also time order.
 
 ## Spawn timing (gameplay integration)
@@ -115,6 +117,8 @@ bulletSpawnTime = bulletHitTime - (bulletSpawnY - playerY) / bullet.speed
 ```
 
 `noteSpawnY`, `hitLineY`, `bulletSpawnY`, and `playerY` are gameplay constants. This split keeps every event on the same musical grid while letting gameplay choose its own layout.
+
+`ChartRuntime` performs this conversion at runtime. It sorts events by spawn time rather than beat, because two bullets with different speeds can need to spawn in a different order than they hit. The song clock is the audio playback position minus `offset`.
 
 ## Adding a chart
 
