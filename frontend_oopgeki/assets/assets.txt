@@ -1,4 +1,4 @@
-bgm_Catastrophe in Bhava-agra.wav
+audio/bgm_Catastrophe in Bhava-agra.wav
 charts/Tutorial.json
 libgdx.png
 sfx_items_pickup.wav

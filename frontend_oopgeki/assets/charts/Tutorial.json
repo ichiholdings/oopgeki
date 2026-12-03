@@ -1,13 +1,43 @@
 {
   "formatVersion": 1,
   "title": "Test Chart",
-  "audio": "audio/test.ogg",
-  "bpm": 120,
-  "offset": 0.5,
+  "artist": "ZUN",
+  "audio": "audio/bgm_Catastrophe in Bhava-agra.wav",
+  "bpm": 162,
+  "offset": 0.0,
+  "difficulty": "NORMAL",
+  "noteSpeed": 520,
+  "bulletSpeed": 220,
+  "bulletDamage": 10,
   "notes": [
-    { "beat": 4.0, "lane": "LEFT" }
+    { "beat": 2.0, "lane": "LEFT" },
+    { "beat": 2.0, "lane": "RIGHT" },
+    { "beat": 3.0, "lane": "LEFT" },
+    { "beat": 3.0, "lane": "RIGHT" },
+    { "beat": 4.0, "lane": "MID_LEFT" },
+    { "beat": 5.0, "lane": "MID_RIGHT" },
+    { "beat": 6.0, "lane": "LEFT" },
+    { "beat": 6.0, "lane": "MID_LEFT" },
+    { "beat": 7.0, "lane": "RIGHT" },
+    { "beat": 7.0, "lane": "MID_RIGHT" },
+    { "beat": 8.0, "lane": "LEFT" },
+    { "beat": 8.5, "lane": "MID_LEFT" },
+    { "beat": 9.0, "lane": "MID_RIGHT" },
+    { "beat": 9.5, "lane": "RIGHT" },
+    { "beat": 11.0, "lane": "LEFT" },
+    { "beat": 11.0, "lane": "RIGHT" },
+    { "beat": 12.0, "lane": "MID_LEFT" },
+    { "beat": 12.0, "lane": "MID_RIGHT" },
+    { "beat": 15.0, "lane": "LEFT" },
+    { "beat": 15.0, "lane": "RIGHT" },
+    { "beat": 16.0, "lane": "MID_LEFT" },
+    { "beat": 16.0, "lane": "MID_RIGHT" }
   ],
   "bullets": [
-    { "beat": 8.0, "x": 240 }
+    { "beat": 6.0, "x": 120 },
+    { "beat": 6.0, "x": 240 },
+    { "beat": 6.0, "x": 360 },
+    { "beat": 7.0, "x": 180 },
+    { "beat": 7.0, "x": 300 }
   ]
 }

@@ -18,6 +18,7 @@ public class Chart {
     public Array<NoteEvent> notes = new Array<>();
     public Array<BulletEvent> bullets = new Array<>();
 
+    /** Beat 0 is the first downbeat, so it occurs at {@code offset} in the audio. */
     public float secondsOf(float beat){
         return offset + beat * (60f / bpm);
     }

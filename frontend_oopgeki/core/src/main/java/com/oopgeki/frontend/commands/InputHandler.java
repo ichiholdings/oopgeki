@@ -7,12 +7,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class InputHandler {
-    private int keyMoveLeft = Input.Keys.LEFT;
-    private int keyMoveRight = Input.Keys.RIGHT;
-    private int keyBeat1 = Input.Keys.Q;
-    private int keyBeat2 = Input.Keys.E;
+    public static final int[] LANE_KEYS = {
+        Input.Keys.D,
+        Input.Keys.F,
+        Input.Keys.J,
+        Input.Keys.K
+    };
 
-    private MoveCommand moveCommand = new MoveCommand(0);
+    private final MoveCommand moveCommand = new MoveCommand(0);
 
     private final List<Command> activeCommands = new ArrayList<>();
 
@@ -27,13 +29,13 @@ public class InputHandler {
 
         float amount = 0;
 
-        // Move left
-        if (Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+        // Move left with S or the left arrow.
+        if (Gdx.input.isKeyPressed(Input.Keys.S) || Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
             amount--;
         }
 
-        // Move right
-        if (Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+        // Move right with L or the right arrow.
+        if (Gdx.input.isKeyPressed(Input.Keys.L) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
             amount++;
         }
 
@@ -43,5 +45,12 @@ public class InputHandler {
         }
 
         return activeCommands;
+    }
+
+    public boolean isLaneKeyJustPressed(int laneIndex) {
+        return Gdx.input != null
+            && laneIndex >= 0
+            && laneIndex < LANE_KEYS.length
+            && Gdx.input.isKeyJustPressed(LANE_KEYS[laneIndex]);
     }
 }
