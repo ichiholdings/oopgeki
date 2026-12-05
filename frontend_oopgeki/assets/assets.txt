@@ -1,21 +1,4 @@
-fonts/PressStart2P-Regular.ttf
-libgdx.png
-music/bgm/main_bgm.ogg
-music/previews/power_trip_preview.ogg
-sfx/menu/level_open.wav
-sfx/menu/menu_confirm.wav
-sfx/menu/menu_move.wav
-sfx/menu/ready_move.wav
-sfx/transition/power_shortage.wav
-sprites/arcade_transition/warning_transition.png
-sprites/song_selection/selection_animation.png
-sprites/start_screen/arcade_animation.png
-sprites/start_screen/arcade_content.gif
-sprites/start_screen/arcade_frame.png
-sprites/start_screen/background.png
-sprites/start_screen/foreground_moving.png
-sprites/start_screen/foreground_static.png
-bgm_Catastrophe in Bhava-agra.wav
+audio/bgm_Catastrophe in Bhava-agra.wav
 charts/Tutorial.json
 libgdx.png
 sfx_items_pickup.wav

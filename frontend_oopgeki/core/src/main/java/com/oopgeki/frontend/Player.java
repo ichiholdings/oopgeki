@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Rectangle;
 public class Player extends GameObject {
     private final String name;
     private int hp;
+    private final int maxHp;
     private long score;
     private static Texture whitePixel;
 
@@ -25,6 +26,7 @@ public class Player extends GameObject {
     public Player(String name, int hp, long score) {
         this.name = name;
         this.hp = hp;
+        this.maxHp = hp;
         this.score = score;
         if (whitePixel == null) {
             Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -48,7 +50,15 @@ public class Player extends GameObject {
     }
 
     @Override
-    public void update() { }
+    public void update(float delta) { }
+
+    public void takeDamage(int amount) {
+        hp = Math.max(0, hp - Math.max(0, amount));
+    }
+
+    public boolean isDead() {
+        return hp <= 0;
+    }
 
     public Rectangle getHitbox() {
         return new Rectangle(x, y, width, height);
@@ -57,5 +67,6 @@ public class Player extends GameObject {
     public long getScore() { return score; }
     public void setScore(long score) { this.score = score; }
     public int getHp() { return hp; }
+    public int getMaxHp() { return maxHp; }
     public String getName() { return name; }
 }

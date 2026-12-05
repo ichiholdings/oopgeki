@@ -11,7 +11,9 @@ This project was generated with a template including simple application launcher
 
 ## Charts
 
-Charts are hand-written JSON files in `assets/charts/`, with audio in `assets/audio/`. Adding a song requires no Java changes. See [docs/chart-format.md](docs/chart-format.md) for the format and [docs/chart.schema.json](docs/chart.schema.json) for editor validation.
+Charts are hand-written JSON files in `assets/charts/`, with audio in `assets/audio/`. Charts now drive note spawning, bullet spawning, the song clock, scoring, and bullet damage. The first valid chart in the library is played on startup. See [docs/chart-format.md](docs/chart-format.md) for the format and [docs/chart.schema.json](docs/chart.schema.json) for editor validation.
+
+Press `ENTER` (or `SPACE`) to begin a two-second pre-roll: notes start falling immediately and the song begins exactly on the chart's first beat. Gameplay controls: `D`, `F`, `J`, `K` hit the four lanes; `S`/`L` or the arrow keys move the player; `R` restarts after a clear or game over.
 
 ## Gradle
 
