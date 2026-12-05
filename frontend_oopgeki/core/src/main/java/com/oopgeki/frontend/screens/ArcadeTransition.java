@@ -267,6 +267,14 @@ public class ArcadeTransition implements Disposable {
         return finished;
     }
 
+    public void reset() {
+        animationTime = 0f;
+        transitionTimer = 0f;
+        active = false;
+        finished = false;
+        powerShortage.stop();
+    }
+
     // Membebaskan resource
     @Override
     public void dispose() {

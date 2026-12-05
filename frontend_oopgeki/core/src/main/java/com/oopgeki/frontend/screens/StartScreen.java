@@ -58,6 +58,8 @@ public class StartScreen implements Disposable {
 
     // Arcade transition
     private ArcadeTransition arcadeTransition;
+    private Runnable onLevelEnter;
+    private boolean transitionNotified = false;
 
     private final BackgroundMusicManager backgroundMusicManager;
     private final SoundEffectManager soundEffectManager;
@@ -249,6 +251,13 @@ public class StartScreen implements Disposable {
         // Update arcade transition
         if (arcadeTransition.isActive()) {
             arcadeTransition.update(delta);
+            if (arcadeTransition.isFinished() && !transitionNotified) {
+                transitionNotified = true;
+                backgroundMusicManager.stop();
+                if (onLevelEnter != null) {
+                    onLevelEnter.run();
+                }
+            }
         }
     }
 
@@ -361,6 +370,30 @@ public class StartScreen implements Disposable {
             promptX,
             promptY
         );
+    }
+
+    public void setOnLevelEnter(Runnable onLevelEnter) {
+        this.onLevelEnter = onLevelEnter;
+    }
+
+    public String getSelectedSongTitle() {
+        return songSelectionScreen.getSelectedSongTitle();
+    }
+
+    public String getSelectedDifficulty() {
+        return songSelectionScreen.getSelectedDifficulty();
+    }
+
+    public void reset() {
+        arcadeTransition.reset();
+        transitionNotified = false;
+        songSelectionScreen.resetSelection();
+        arcadeState = ArcadeState.START_SCREEN;
+        animationTime = 0f;
+        blinkTimer = 0f;
+        showText = true;
+        backgroundMusicManager.setVolume(0.5f);
+        backgroundMusicManager.play();
     }
 
     @Override

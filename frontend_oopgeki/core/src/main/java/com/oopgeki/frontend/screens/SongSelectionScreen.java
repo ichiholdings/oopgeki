@@ -1007,6 +1007,14 @@ public class SongSelectionScreen implements Disposable {
         return difficultyExpanded;
     }
 
+    public String getSelectedSongTitle() {
+        return songs[selectedIndex];
+    }
+
+    public String getSelectedDifficulty() {
+        return difficulties[selectedIndex][selectedDifficulty];
+    }
+
     // Menutup difficulty tanpa mengganti lagu
     public void closeDifficulty() {
 
