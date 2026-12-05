@@ -4,7 +4,9 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.oopgeki.frontend.systems.AssetManager;
 
 public class Player extends GameObject {
     private final String name;
@@ -39,8 +41,9 @@ public class Player extends GameObject {
 
     @Override
     public void render(SpriteBatch batch) {
+        TextureRegion region = AssetManager.getInstance().getRegion("player");
         batch.setColor(Color.WHITE);
-        batch.draw(whitePixel, x, y, width, height);
+        batch.draw(region != null ? region : new TextureRegion(whitePixel), x, y, width, height);
     }
 
     public void move(float amount, float delta) {

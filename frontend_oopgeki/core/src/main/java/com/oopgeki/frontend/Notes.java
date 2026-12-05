@@ -4,8 +4,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.oopgeki.frontend.chart.Lane;
+import com.oopgeki.frontend.systems.AssetManager;
 
 public class Notes extends GameObject {
 
@@ -25,7 +27,7 @@ public class Notes extends GameObject {
     private float fadeTimer = 0f;
     private final float fadeDuration = 0.35f;
 
-    private Color noteColor = Color.CYAN;
+    private Color noteColor = Color.WHITE;
 
     public Notes(int score, Lane lane, float hitTimeSeconds, float x, float y,
                  float width, float height, float speed) {
@@ -68,17 +70,15 @@ public class Notes extends GameObject {
 
     @Override
     public void render(SpriteBatch batch) {
+        TextureRegion region = AssetManager.getInstance().getRegion("notes");
+        batch.setColor(noteColor.r, noteColor.g, noteColor.b, alpha);
 
-        batch.setColor(
-            noteColor.r,
-            noteColor.g,
-            noteColor.b,
-            alpha
-        );
+        if (region != null) {
+            batch.draw(region, x, y, width, height);
+        } else {
+            batch.draw(whitePixel, x, y, width, height);
+        }
 
-        batch.draw(whitePixel, x, y, width, height);
-
-        // Reset batch color for other objects
         batch.setColor(Color.WHITE);
     }
 

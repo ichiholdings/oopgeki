@@ -21,6 +21,7 @@ import com.oopgeki.frontend.commands.Command;
 import com.oopgeki.frontend.commands.InputHandler;
 import com.oopgeki.frontend.screens.ArcadeState;
 import com.oopgeki.frontend.screens.StartScreen;
+import com.oopgeki.frontend.systems.AssetManager;
 import com.oopgeki.frontend.systems.SoundManager;
 
 import java.util.ArrayList;
@@ -177,6 +178,7 @@ public class Main extends ApplicationAdapter {
         entities = new ArrayList<>();
 
         SoundManager.getInstance().init();
+        AssetManager.getInstance().init();
         loadChartLibrary();
 
         backgroundMusicManager = new BackgroundMusicManager();
@@ -462,5 +464,6 @@ public class Main extends ApplicationAdapter {
         if (shapeRenderer != null) shapeRenderer.dispose();
         if (font != null) font.dispose();
         SoundManager.getInstance().dispose();
+        AssetManager.getInstance().dispose();
     }
 }
