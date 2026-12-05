@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
+
 import com.oopgeki.frontend.audio.BackgroundMusicManager;
 import com.oopgeki.frontend.audio.SoundEffectManager;
 import com.oopgeki.frontend.chart.BulletEvent;
@@ -26,6 +27,7 @@ import com.oopgeki.frontend.screens.StartScreen;
 import com.oopgeki.frontend.systems.AssetManager;
 import com.oopgeki.frontend.systems.Pool;
 import com.oopgeki.frontend.systems.SoundManager;
+import com.oopgeki.frontend.screens.CharacterGuideScreen;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +67,8 @@ public class Main extends ApplicationAdapter {
     private ChartRuntime chartRuntime;
 
     private StartScreen startScreen;
+    private CharacterGuideScreen characterGuideScreen;
+    private boolean showingCharacterGuide = false;
     private BackgroundMusicManager backgroundMusicManager;
     private SoundEffectManager soundEffectManager;
     private ArcadeState currentScreen = ArcadeState.START_SCREEN;
@@ -164,7 +168,11 @@ public class Main extends ApplicationAdapter {
     private void enterSelectedLevel() {
         chart = startScreen.getSelectedChart();
         currentScreen = ArcadeState.GAMEPLAY;
-        restartLevel();
+
+        prepareChart();
+
+        characterGuideScreen.reset();
+        showingCharacterGuide = true;
     }
 
     private void restartLevel() {
@@ -177,6 +185,7 @@ public class Main extends ApplicationAdapter {
         entities.clear();
         poolManager.clearNotes();
         poolManager.clearBullets();
+        showingCharacterGuide = false;
         startScreen.reset();
         currentScreen = ArcadeState.START_SCREEN;
     }
@@ -214,6 +223,13 @@ public class Main extends ApplicationAdapter {
         backgroundMusicManager = new BackgroundMusicManager();
         soundEffectManager = new SoundEffectManager();
         startScreen = new StartScreen(backgroundMusicManager, soundEffectManager, chartLibrary);
+
+        characterGuideScreen = new CharacterGuideScreen(soundEffectManager);
+
+        characterGuideScreen.setOnContinue(() -> {
+            showingCharacterGuide = false;
+            beginCountdown();
+        });
 
         startScreen.setOnPlayerRegistered(name -> {
             playerName = name;
@@ -501,9 +517,18 @@ public class Main extends ApplicationAdapter {
             }
         }
 
-        boolean canStartManually = waitingToStart && startCountdown <= 0f && chart != null;
-        boolean canRestart = !waitingToStart && (gameOver || chartFinished);
-        executeCommands(inputHandler.pollControlCommands(canStartManually, canRestart));
+        if (!showingCharacterGuide) {
+            boolean canStartManually =
+                waitingToStart && startCountdown <= 0f && chart != null;
+
+            boolean canRestart =
+                !waitingToStart && (gameOver || chartFinished);
+
+            executeCommands(
+                inputHandler.pollControlCommands(canStartManually, canRestart)
+            );
+        }
+
         if (currentScreen != ArcadeState.GAMEPLAY) {
             return;
         }
@@ -582,6 +607,14 @@ public class Main extends ApplicationAdapter {
             }
         }
         batch.end();
+
+        if (showingCharacterGuide) {
+            characterGuideScreen.update(delta);
+
+            batch.begin();
+            characterGuideScreen.render(batch);
+            batch.end();
+        }
     }
 
     @Override
@@ -589,9 +622,11 @@ public class Main extends ApplicationAdapter {
         if (startScreen != null) startScreen.dispose();
         if (backgroundMusicManager != null) backgroundMusicManager.dispose();
         if (soundEffectManager != null) soundEffectManager.dispose();
+        if (characterGuideScreen != null) characterGuideScreen.dispose();
         if (batch != null) batch.dispose();
         if (shapeRenderer != null) shapeRenderer.dispose();
         if (font != null) font.dispose();
+
         SoundManager.getInstance().dispose();
         AssetManager.getInstance().dispose();
     }

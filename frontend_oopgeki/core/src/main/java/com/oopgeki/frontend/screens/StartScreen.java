@@ -282,12 +282,9 @@ public class StartScreen implements Disposable {
         if (arcadeState == ArcadeState.START_SCREEN) {
 
             animationTime += delta;
-
-            // Animasi teks berkedip
             blinkTimer += delta;
 
             if (blinkTimer >= 0.7f) {
-
                 showText = !showText;
                 blinkTimer -= 0.7f;
             }
@@ -296,9 +293,12 @@ public class StartScreen implements Disposable {
         // Update arcade transition
         if (arcadeTransition.isActive()) {
             arcadeTransition.update(delta);
+
             if (arcadeTransition.isFinished() && !transitionNotified) {
                 transitionNotified = true;
+
                 backgroundMusicManager.stop();
+
                 if (onLevelEnter != null) {
                     onLevelEnter.run();
                 }
@@ -351,7 +351,9 @@ public class StartScreen implements Disposable {
         );
 
         // Layer 6: Arcade Focus Blackout
-        arcadeTransition.renderScreenEffect(batch);
+        if (arcadeTransition.isActive()) {
+            arcadeTransition.renderScreenEffect(batch);
+        }
     }
 
     private void renderArcadeContent(
@@ -385,15 +387,11 @@ public class StartScreen implements Disposable {
 
         } else if (arcadeState == ArcadeState.PLAYER_REGISTRATION) {
 
-            // Background menggunakan animasi Song Selection
             songSelectionScreen.renderRegistrationBackground(batch, delta);
-
-            // Teks registrasi
             playerRegistrationScreen.render(batch);
 
         } else {
 
-            // Song Selection
             songSelectionScreen.render(batch, delta);
         }
     }
