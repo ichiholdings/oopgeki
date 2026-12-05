@@ -2,6 +2,11 @@ package com.oopgeki.frontend.screens;
 
 import com.oopgeki.frontend.audio.BackgroundMusicManager;
 import com.oopgeki.frontend.audio.SoundEffectManager;
+import com.oopgeki.frontend.chart.Chart;
+import com.oopgeki.frontend.chart.ChartLibrary;
+import com.oopgeki.frontend.commands.Command;
+import com.oopgeki.frontend.commands.CommandBindings;
+import com.oopgeki.frontend.commands.KeySource;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -63,10 +68,21 @@ public class StartScreen implements Disposable {
 
     private final BackgroundMusicManager backgroundMusicManager;
     private final SoundEffectManager soundEffectManager;
+    private final Command startSongSelectionCommand = this::enterSongSelection;
+    private final CommandBindings songSelectionBackBindings =
+        new CommandBindings().bind(this::returnToStartScreen, Input.Keys.A, Input.Keys.LEFT);
 
     public StartScreen(
         BackgroundMusicManager backgroundMusicManager,
         SoundEffectManager soundEffectManager
+    ) {
+        this(backgroundMusicManager, soundEffectManager, ChartLibrary.discover());
+    }
+
+    public StartScreen(
+        BackgroundMusicManager backgroundMusicManager,
+        SoundEffectManager soundEffectManager,
+        ChartLibrary chartLibrary
     ) {
         this.backgroundMusicManager = backgroundMusicManager;
         this.soundEffectManager = soundEffectManager;
@@ -81,7 +97,8 @@ public class StartScreen implements Disposable {
         // Inisialisasi song selection
         songSelectionScreen = new SongSelectionScreen(
             backgroundMusicManager,
-            soundEffectManager
+            soundEffectManager,
+            chartLibrary
         );
 
         // Callback ketika player memilih YES
@@ -176,8 +193,39 @@ public class StartScreen implements Disposable {
         generator.dispose();
     }
 
-    private void handleInput() {
+    private void enterSongSelection() {
+        // SFX Press Any Key
+        soundEffectManager.playMenuMove();
 
+        songSelectionScreen.resetSelection();
+
+        // Mengurangi volume main BGM
+        backgroundMusicManager.setVolume(0.25f);
+
+        // Masuk ke Song Selection
+        arcadeState = ArcadeState.SONG_SELECTION;
+    }
+
+    private void returnToStartScreen() {
+        // SFX Back
+        soundEffectManager.playMenuMove();
+
+        songSelectionScreen.resetSelection();
+
+        // Kembali ke Start Screen
+        arcadeState = ArcadeState.START_SCREEN;
+
+        // Mengembalikan volume main BGM
+        backgroundMusicManager.setVolume(0.5f);
+        backgroundMusicManager.play();
+
+        // Reset animasi Start Screen
+        animationTime = 0f;
+        blinkTimer = 0f;
+        showText = true;
+    }
+
+    private void handleInput() {
         // Mengunci input selama arcade transition
         if (arcadeTransition.isActive()
             || arcadeTransition.isFinished()) {
@@ -185,45 +233,14 @@ public class StartScreen implements Disposable {
         }
 
         if (arcadeState == ArcadeState.START_SCREEN) {
-
-            if (Gdx.input.isKeyJustPressed(Input.Keys.ANY_KEY)) {
-
-                // SFX Press Any Key
-                soundEffectManager.playMenuMove();
-
-                songSelectionScreen.resetSelection();
-
-                // Mengurangi volume main BGM
-                backgroundMusicManager.setVolume(0.25f);
-
-                // Masuk ke Song Selection
-                arcadeState = ArcadeState.SONG_SELECTION;
+            if (KeySource.GDX.isKeyJustPressed(Input.Keys.ANY_KEY)) {
+                startSongSelectionCommand.execute();
             }
-
-        } else if (arcadeState == ArcadeState.SONG_SELECTION) {
-
-            boolean left =
-                Gdx.input.isKeyJustPressed(Input.Keys.A)
-                    || Gdx.input.isKeyJustPressed(Input.Keys.LEFT);
-
-            if (left && !songSelectionScreen.isDifficultyExpanded()) {
-
-                // SFX Back
-                soundEffectManager.playMenuMove();
-
-                songSelectionScreen.resetSelection();
-
-                // Kembali ke Start Screen
-                arcadeState = ArcadeState.START_SCREEN;
-
-                // Mengembalikan volume main BGM
-                backgroundMusicManager.setVolume(0.5f);
-                backgroundMusicManager.play();
-
-                // Reset animasi Start Screen
-                animationTime = 0f;
-                blinkTimer = 0f;
-                showText = true;
+        } else if (arcadeState == ArcadeState.SONG_SELECTION
+                && !songSelectionScreen.isDifficultyExpanded()) {
+            Command command = songSelectionBackBindings.pollFirst(KeySource.GDX);
+            if (command != null) {
+                command.execute();
             }
         }
     }
@@ -374,6 +391,10 @@ public class StartScreen implements Disposable {
 
     public void setOnLevelEnter(Runnable onLevelEnter) {
         this.onLevelEnter = onLevelEnter;
+    }
+
+    public Chart getSelectedChart() {
+        return songSelectionScreen.getSelectedChart();
     }
 
     public String getSelectedSongTitle() {

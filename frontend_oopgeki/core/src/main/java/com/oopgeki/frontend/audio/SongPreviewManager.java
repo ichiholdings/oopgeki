@@ -16,6 +16,10 @@ public class SongPreviewManager implements Disposable {
     private float volume = 0.6f;
 
     public void playPreview(String filePath) {
+        if (filePath == null || filePath.isBlank()) {
+            stopPreview();
+            return;
+        }
 
         // Jangan mengulang lagu yang sama
         if (currentPreview != null

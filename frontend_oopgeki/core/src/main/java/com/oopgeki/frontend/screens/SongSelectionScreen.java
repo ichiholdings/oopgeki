@@ -3,6 +3,18 @@ package com.oopgeki.frontend.screens;
 import com.oopgeki.frontend.audio.SongPreviewManager;
 import com.oopgeki.frontend.audio.BackgroundMusicManager;
 import com.oopgeki.frontend.audio.SoundEffectManager;
+import com.oopgeki.frontend.chart.Chart;
+import com.oopgeki.frontend.chart.ChartLibrary;
+import com.oopgeki.frontend.commands.Command;
+import com.oopgeki.frontend.commands.CommandBindings;
+import com.oopgeki.frontend.commands.KeySource;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -59,12 +71,37 @@ public class SongSelectionScreen implements Disposable {
     private static final float GLITCH_STRENGTH = 1f;
     private static final float GLITCH_SPEED = 5f;
 
-    // Daftar judul lagu
-    private final String[] songs = {
-        "JENNIE - Power Trip (from Grand Theft Auto VI: The Album)",
-        "SONG 02",
-        "SONG 03"
-    };
+    public static class SongEntry {
+        private final String title;
+        private final List<Chart> charts;
+
+        SongEntry(String title, List<Chart> charts) {
+            this.title = title;
+            this.charts = Collections.unmodifiableList(charts);
+        }
+
+        public String getTitle() {
+            return title;
+        }
+
+        public List<Chart> getCharts() {
+            return charts;
+        }
+
+        public String getDifficultyLabel(int index) {
+            String difficulty = charts.get(index).difficulty;
+            return (difficulty == null || difficulty.isBlank()) ? "NORMAL" : difficulty;
+        }
+
+        public String getPreviewPath() {
+            return charts.get(0).audio;
+        }
+    }
+
+    private static final int MAX_VISIBLE_SONGS = 3;
+
+    // Daftar lagu yang dibangun dari ChartLibrary
+    private final List<SongEntry> songEntries;
 
     // Pengaturan animasi marquee
     private float marqueeTime = 0f;
@@ -76,13 +113,6 @@ public class SongSelectionScreen implements Disposable {
     private static final float MARQUEE_DELAY = 0.8f;
     private static final float MARQUEE_END_DELAY = 0.8f;
     private static final float MARQUEE_RETURN_SPEED = 120f;
-
-    // Daftar difficulty setiap lagu
-    private final String[][] difficulties = {
-        {"EASY", "NORMAL", "HARD"},
-        {"EASY", "NORMAL", "HARD"},
-        {"EASY", "NORMAL", "HARD"}
-    };
 
     // Lagu dan difficulty yang sedang dipilih
     private int selectedIndex = 0;
@@ -96,13 +126,6 @@ public class SongSelectionScreen implements Disposable {
 
     // Callback untuk memulai arcade transition
     private Runnable onYesConfirmed;
-
-    // Lokasi audio preview setiap lagu
-    private final String[] previewPaths = {
-        "music/previews/power_trip_preview.ogg",
-        "music/previews/song2_preview.ogg",
-        "music/previews/song3_preview.ogg"
-    };
 
     // Index preview terakhir
     private int lastPreviewIndex = -1;
@@ -126,9 +149,7 @@ public class SongSelectionScreen implements Disposable {
     private boolean skipInput = false;
 
     // Skala animasi popup judul lagu
-    private final float[] songScales = {
-        1.25f, 1f, 1f
-    };
+    private final float[] songScales;
 
     // Area layar arcade
     private static final float SCREEN_X = 100f;
@@ -140,15 +161,60 @@ public class SongSelectionScreen implements Disposable {
     private static final float PADDING_LEFT = 30f;
     private static final float PADDING_TOP = 25f;
 
+    private final CommandBindings readyBindings = new CommandBindings()
+        .bind(this::selectReadyYes, Input.Keys.A, Input.Keys.LEFT)
+        .bind(this::selectReadyNo, Input.Keys.D, Input.Keys.RIGHT)
+        .bind(this::confirmReadySelection, Input.Keys.ENTER, Input.Keys.SPACE);
+
+    private final CommandBindings difficultyBindings = new CommandBindings()
+        .bind(this::closeDifficultyWithSfx, Input.Keys.A, Input.Keys.LEFT)
+        .bind(this::selectPreviousDifficulty, Input.Keys.W, Input.Keys.UP)
+        .bind(this::selectNextDifficulty, Input.Keys.S, Input.Keys.DOWN)
+        .bind(this::confirmDifficulty, Input.Keys.D, Input.Keys.RIGHT);
+
+    private final CommandBindings songListBindings = new CommandBindings()
+        .bind(this::selectPreviousSong, Input.Keys.W, Input.Keys.UP)
+        .bind(this::selectNextSong, Input.Keys.S, Input.Keys.DOWN)
+        .bind(this::openDifficulty, Input.Keys.D, Input.Keys.RIGHT);
+
     public SongSelectionScreen(
         BackgroundMusicManager backgroundMusicManager,
-        SoundEffectManager soundEffectManager
+        SoundEffectManager soundEffectManager,
+        ChartLibrary chartLibrary
     ) {
         this.backgroundMusicManager = backgroundMusicManager;
         this.soundEffectManager = soundEffectManager;
+        this.songEntries = buildSongEntries(chartLibrary);
+        this.songScales = new float[this.songEntries.size()];
+        if (this.songScales.length > 0) {
+            this.songScales[0] = 1.25f;
+            for (int i = 1; i < this.songScales.length; i++) {
+                this.songScales[i] = 1f;
+            }
+        }
 
         loadAnimation();
         loadFont();
+    }
+
+    static List<SongEntry> buildSongEntries(ChartLibrary chartLibrary) {
+        if (chartLibrary == null || chartLibrary.charts == null || chartLibrary.charts.size == 0) {
+            return List.of();
+        }
+        Map<String, List<Chart>> grouped = new LinkedHashMap<>();
+        Map<String, String> displayTitles = new LinkedHashMap<>();
+        for (Chart chart : chartLibrary.charts) {
+            if (chart == null) continue;
+            String title = (chart.title == null || chart.title.isBlank()) ? "Untitled" : chart.title.trim();
+            String key = title.toLowerCase(Locale.ROOT);
+            displayTitles.putIfAbsent(key, title);
+            grouped.computeIfAbsent(key, k -> new ArrayList<>()).add(chart);
+        }
+        List<SongEntry> entries = new ArrayList<>(grouped.size());
+        for (Map.Entry<String, List<Chart>> entry : grouped.entrySet()) {
+            entries.add(new SongEntry(displayTitles.get(entry.getKey()), entry.getValue()));
+        }
+        return Collections.unmodifiableList(entries);
     }
 
     public void setOnYesConfirmed(Runnable callback) {
@@ -217,186 +283,120 @@ public class SongSelectionScreen implements Disposable {
         generator.dispose();
     }
 
-    private void handleReadyInput() {
-
-        boolean left =
-            Gdx.input.isKeyJustPressed(Input.Keys.A)
-                || Gdx.input.isKeyJustPressed(Input.Keys.LEFT);
-
-        boolean right =
-            Gdx.input.isKeyJustPressed(Input.Keys.D)
-                || Gdx.input.isKeyJustPressed(Input.Keys.RIGHT);
-
-        boolean confirm =
-            Gdx.input.isKeyJustPressed(Input.Keys.ENTER)
-                || Gdx.input.isKeyJustPressed(Input.Keys.SPACE);
-
-        // Menggeser pilihan ke YES
-        if (left) {
-
-            if (!readyYesSelected) {
-                soundEffectManager.playReadyMove();
-            }
-
-            readyYesSelected = true;
-
+    private void selectReadyYes() {
+        if (!readyYesSelected) {
+            soundEffectManager.playReadyMove();
         }
+        readyYesSelected = true;
+    }
 
-        // Menggeser pilihan ke NO
-        else if (right) {
-
-            if (readyYesSelected) {
-                soundEffectManager.playReadyMove();
-            }
-
-            readyYesSelected = false;
-
+    private void selectReadyNo() {
+        if (readyYesSelected) {
+            soundEffectManager.playReadyMove();
         }
+        readyYesSelected = false;
+    }
 
-        // Konfirmasi pilihan
-        else if (confirm) {
+    private void confirmReadySelection() {
+        soundEffectManager.playMenuMove();
 
-            soundEffectManager.playMenuMove();
+        if (readyYesSelected) {
+            // Menghentikan song preview
+            previewManager.stopPreview();
 
-            if (readyYesSelected) {
-
-                // Menghentikan song preview
-                previewManager.stopPreview();
-
-                // Memulai arcade transition
-                if (onYesConfirmed != null) {
-                    onYesConfirmed.run();
-                }
-
-            } else {
-
-                // Kembali ke difficulty sebelumnya
-                readyScreen = false;
-                songConfirmed = false;
-                difficultyExpanded = true;
+            // Memulai arcade transition
+            if (onYesConfirmed != null) {
+                onYesConfirmed.run();
             }
+        } else {
+            // Kembali ke difficulty sebelumnya
+            readyScreen = false;
+            songConfirmed = false;
+            difficultyExpanded = true;
         }
     }
 
+    private void closeDifficultyWithSfx() {
+        soundEffectManager.playMenuMove();
+        closeDifficulty();
+    }
+
+    private void selectPreviousDifficulty() {
+        if (songEntries.isEmpty()) return;
+        soundEffectManager.playMenuMove();
+        int count = songEntries.get(selectedIndex).getCharts().size();
+        selectedDifficulty = (selectedDifficulty - 1 + count) % count;
+        songConfirmed = false;
+    }
+
+    private void selectNextDifficulty() {
+        if (songEntries.isEmpty()) return;
+        soundEffectManager.playMenuMove();
+        int count = songEntries.get(selectedIndex).getCharts().size();
+        selectedDifficulty = (selectedDifficulty + 1) % count;
+        songConfirmed = false;
+    }
+
+    private void confirmDifficulty() {
+        if (songEntries.isEmpty() || songConfirmed) {
+            return;
+        }
+        soundEffectManager.playMenuConfirm();
+        songConfirmed = true;
+
+        // Membuka Ready Screen
+        readyScreen = true;
+        readyYesSelected = true;
+        yesScale = 1.25f;
+        noScale = 1f;
+    }
+
+    private void selectPreviousSong() {
+        if (songEntries.isEmpty()) return;
+        soundEffectManager.playMenuMove();
+        selectedIndex = (selectedIndex - 1 + songEntries.size()) % songEntries.size();
+    }
+
+    private void selectNextSong() {
+        if (songEntries.isEmpty()) return;
+        soundEffectManager.playMenuMove();
+        selectedIndex = (selectedIndex + 1) % songEntries.size();
+    }
+
+    private void openDifficulty() {
+        if (songEntries.isEmpty()) return;
+        soundEffectManager.playLevelOpen();
+        difficultyExpanded = true;
+        selectedDifficulty = 0;
+        songConfirmed = false;
+    }
+
     private void handleInput() {
-
-        // Prioritaskan input Ready Screen
+        CommandBindings activeBindings;
         if (readyScreen) {
-            handleReadyInput();
-            return;
+            activeBindings = readyBindings;
+        } else if (difficultyExpanded) {
+            activeBindings = difficultyBindings;
+        } else {
+            activeBindings = songListBindings;
         }
 
-        boolean up =
-            Gdx.input.isKeyJustPressed(Input.Keys.W)
-                || Gdx.input.isKeyJustPressed(Input.Keys.UP);
-
-        boolean down =
-            Gdx.input.isKeyJustPressed(Input.Keys.S)
-                || Gdx.input.isKeyJustPressed(Input.Keys.DOWN);
-
-        boolean right =
-            Gdx.input.isKeyJustPressed(Input.Keys.D)
-                || Gdx.input.isKeyJustPressed(Input.Keys.RIGHT);
-
-        boolean left =
-            Gdx.input.isKeyJustPressed(Input.Keys.A)
-                || Gdx.input.isKeyJustPressed(Input.Keys.LEFT);
-
-        // DIFFICULTY SELECTION
-        if (difficultyExpanded) {
-
-            int count = difficulties[selectedIndex].length;
-
-            // Menutup daftar difficulty
-            if (left) {
-
-                soundEffectManager.playMenuMove();
-
-                closeDifficulty();
-
-            }
-
-            // Memilih difficulty sebelumnya
-            else if (up) {
-
-                soundEffectManager.playMenuMove();
-
-                selectedDifficulty =
-                    (selectedDifficulty - 1 + count) % count;
-
-                songConfirmed = false;
-
-            }
-
-            // Memilih difficulty berikutnya
-            else if (down) {
-
-                soundEffectManager.playMenuMove();
-
-                selectedDifficulty =
-                    (selectedDifficulty + 1) % count;
-
-                songConfirmed = false;
-
-            }
-
-            // Konfirmasi difficulty
-            else if (right && !songConfirmed) {
-
-                soundEffectManager.playMenuConfirm();
-
-                songConfirmed = true;
-
-                // Membuka Ready Screen
-                readyScreen = true;
-
-                readyYesSelected = true;
-
-                yesScale = 1.25f;
-                noScale = 1f;
-            }
-
-            return;
-        }
-
-        // SONG SELECTION
-        // Memilih lagu sebelumnya
-        if (up) {
-
-            soundEffectManager.playMenuMove();
-
-            selectedIndex =
-                (selectedIndex - 1 + songs.length)
-                    % songs.length;
-        }
-
-        // Memilih lagu berikutnya
-        else if (down) {
-
-            soundEffectManager.playMenuMove();
-
-            selectedIndex =
-                (selectedIndex + 1) % songs.length;
-        }
-
-        // Membuka daftar difficulty
-        else if (right) {
-
-            soundEffectManager.playLevelOpen();
-
-            difficultyExpanded = true;
-            selectedDifficulty = 0;
-            songConfirmed = false;
+        Command command = activeBindings.pollFirst(KeySource.GDX);
+        if (command != null) {
+            command.execute();
         }
     }
 
     private void updatePreview() {
+        if (songEntries.isEmpty()) {
+            return;
+        }
 
         // Memutar audio hanya ketika lagu berubah
         if (selectedIndex != lastPreviewIndex) {
 
             previewManager.playPreview(
-                previewPaths[selectedIndex]
+                songEntries.get(selectedIndex).getPreviewPath()
             );
 
             lastPreviewIndex = selectedIndex;
@@ -469,7 +469,7 @@ public class SongSelectionScreen implements Disposable {
         }
 
         // Animasi popup lagu terpilih
-        for (int i = 0; i < songs.length; i++) {
+        for (int i = 0; i < songEntries.size(); i++) {
 
             float targetScale =
                 (i == selectedIndex) ? 1.25f : 1f;
@@ -533,9 +533,10 @@ public class SongSelectionScreen implements Disposable {
         );
 
         // Judul lagu dengan word wrapping
+        SongEntry selectedEntry = songEntries.get(selectedIndex);
         drawWrappedTitle(
             batch,
-            songs[selectedIndex],
+            selectedEntry.getTitle(),
             centerX,
             445f
         );
@@ -543,7 +544,7 @@ public class SongSelectionScreen implements Disposable {
         // Difficulty yang dipilih
         drawCenteredText(
             batch,
-            difficulties[selectedIndex][selectedDifficulty],
+            selectedEntry.getDifficultyLabel(selectedDifficulty),
             centerX,
             385f,
             0.9f,
@@ -602,83 +603,97 @@ public class SongSelectionScreen implements Disposable {
         // Posisi awal daftar lagu
         float currentY = 440f;
 
-        for (int i = 0; i < songs.length; i++) {
-
-            boolean isSelected = i == selectedIndex;
-
-            String title = isSelected
-                ? "> " + songs[i]
-                : "  " + songs[i];
-
-            // Lagu terpilih menggunakan RGB Glitch
-            // Simbol pilihan tetap diam
-            if (isSelected) {
-
-                drawGlitchText(
-                    batch,
-                    ">",
-                    currentY,
-                    songScales[i],
-                    activeColor
-                );
-            }
-
-            // Menampilkan judul dengan animasi marquee
-            renderMarqueeText(
+        if (songEntries.isEmpty()) {
+            drawCenteredText(
                 batch,
-                songs[i],
-                currentY,
-                songScales[i],
-                isSelected ? activeColor : inactiveColor,
-                isSelected
+                "NO CHARTS FOUND",
+                235f,
+                400f,
+                0.85f,
+                inactiveColor
             );
+        } else {
+            int start = 0;
+            if (songEntries.size() > MAX_VISIBLE_SONGS) {
+                start = Math.max(0, Math.min(selectedIndex - 1, songEntries.size() - MAX_VISIBLE_SONGS));
+            }
+            int end = Math.min(songEntries.size(), start + MAX_VISIBLE_SONGS);
 
-            // Jarak antarjudul lagu
-            currentY -= difficultyExpanded ? 20f : 30f;
+            for (int i = start; i < end; i++) {
+                SongEntry entry = songEntries.get(i);
+                boolean isSelected = i == selectedIndex;
 
-            // Menampilkan difficulty di bawah lagu terpilih
-            if (isSelected && difficultyExpanded) {
+                // Lagu terpilih menggunakan RGB Glitch
+                // Simbol pilihan tetap diam
+                if (isSelected) {
 
-                for (int j = 0; j < difficulties[i].length; j++) {
-
-                    boolean levelSelected =
-                        j == selectedDifficulty;
-
-                    String levelText = levelSelected
-                        ? "    > " + difficulties[i][j]
-                        : "      " + difficulties[i][j];
-
-                    // Difficulty terpilih
-                    if (levelSelected) {
-
-                        drawGlitchText(
-                            batch,
-                            levelText,
-                            currentY,
-                            0.85f,
-                            activeColor
-                        );
-
-                    }
-
-                    // Difficulty tidak terpilih
-                    else {
-
-                        drawLeftText(
-                            batch,
-                            levelText,
-                            currentY,
-                            0.7f,
-                            inactiveColor
-                        );
-                    }
-
-                    // Jarak antar-difficulty
-                    currentY -= 14f;
+                    drawGlitchText(
+                        batch,
+                        ">",
+                        currentY,
+                        songScales[i],
+                        activeColor
+                    );
                 }
 
-                // Jarak tambahan sebelum lagu berikutnya
-                currentY -= 3f;
+                // Menampilkan judul dengan animasi marquee
+                renderMarqueeText(
+                    batch,
+                    entry.getTitle(),
+                    currentY,
+                    songScales[i],
+                    isSelected ? activeColor : inactiveColor,
+                    isSelected
+                );
+
+                // Jarak antarjudul lagu
+                currentY -= difficultyExpanded ? 20f : 30f;
+
+                // Menampilkan difficulty di bawah lagu terpilih
+                if (isSelected && difficultyExpanded) {
+                    int diffCount = entry.getCharts().size();
+                    for (int j = 0; j < diffCount; j++) {
+
+                        boolean levelSelected =
+                            j == selectedDifficulty;
+
+                        String diffLabel = entry.getDifficultyLabel(j);
+                        String levelText = levelSelected
+                            ? "    > " + diffLabel
+                            : "      " + diffLabel;
+
+                        // Difficulty terpilih
+                        if (levelSelected) {
+
+                            drawGlitchText(
+                                batch,
+                                levelText,
+                                currentY,
+                                0.85f,
+                                activeColor
+                            );
+
+                        }
+
+                        // Difficulty tidak terpilih
+                        else {
+
+                            drawLeftText(
+                                batch,
+                                levelText,
+                                currentY,
+                                0.7f,
+                                inactiveColor
+                            );
+                        }
+
+                        // Jarak antar-difficulty
+                        currentY -= 14f;
+                    }
+
+                    // Jarak tambahan sebelum lagu berikutnya
+                    currentY -= 3f;
+                }
             }
         }
 
@@ -1007,12 +1022,23 @@ public class SongSelectionScreen implements Disposable {
         return difficultyExpanded;
     }
 
+    public Chart getSelectedChart() {
+        if (songEntries.isEmpty()) {
+            return null;
+        }
+        List<Chart> charts = songEntries.get(selectedIndex).getCharts();
+        if (selectedDifficulty < 0 || selectedDifficulty >= charts.size()) {
+            return charts.get(0);
+        }
+        return charts.get(selectedDifficulty);
+    }
+
     public String getSelectedSongTitle() {
-        return songs[selectedIndex];
+        return songEntries.isEmpty() ? null : songEntries.get(selectedIndex).getTitle();
     }
 
     public String getSelectedDifficulty() {
-        return difficulties[selectedIndex][selectedDifficulty];
+        return songEntries.isEmpty() ? null : songEntries.get(selectedIndex).getDifficultyLabel(selectedDifficulty);
     }
 
     // Menutup difficulty tanpa mengganti lagu

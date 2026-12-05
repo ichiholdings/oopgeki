@@ -2,7 +2,6 @@ package com.oopgeki.frontend;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -145,32 +144,13 @@ public class Main extends ApplicationAdapter {
         }
     }
 
-    private Chart selectChart(String songTitle, String difficulty) {
-        if (chartLibrary == null || chartLibrary.charts.size == 0) {
-            return null;
-        }
-        for (Chart candidate : chartLibrary.charts) {
-            if (candidate.title != null && candidate.title.equalsIgnoreCase(songTitle)
-                    && candidate.difficulty != null && candidate.difficulty.equalsIgnoreCase(difficulty)) {
-                return candidate;
-            }
-        }
-        for (Chart candidate : chartLibrary.charts) {
-            if (candidate.title != null && candidate.title.equalsIgnoreCase(songTitle)) {
-                return candidate;
-            }
-        }
-        for (Chart candidate : chartLibrary.charts) {
-            if (candidate.difficulty != null && candidate.difficulty.equalsIgnoreCase(difficulty)) {
-                return candidate;
-            }
-        }
-        return chartLibrary.charts.first();
+    private void enterSelectedLevel() {
+        chart = startScreen.getSelectedChart();
+        currentScreen = ArcadeState.GAMEPLAY;
+        restartLevel();
     }
 
-    private void enterSelectedLevel() {
-        chart = selectChart(startScreen.getSelectedSongTitle(), startScreen.getSelectedDifficulty());
-        currentScreen = ArcadeState.GAMEPLAY;
+    private void restartLevel() {
         prepareChart();
         beginCountdown();
     }
@@ -187,7 +167,13 @@ public class Main extends ApplicationAdapter {
         batch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
         font = new BitmapFont();
-        inputHandler = new InputHandler();
+        inputHandler = new InputHandler(
+            () -> player,
+            this::judgeLane,
+            this::beginCountdown,
+            this::restartLevel,
+            this::returnToStartScreen
+        );
         entities = new ArrayList<>();
 
         SoundManager.getInstance().init();
@@ -195,7 +181,7 @@ public class Main extends ApplicationAdapter {
 
         backgroundMusicManager = new BackgroundMusicManager();
         soundEffectManager = new SoundEffectManager();
-        startScreen = new StartScreen(backgroundMusicManager, soundEffectManager);
+        startScreen = new StartScreen(backgroundMusicManager, soundEffectManager, chartLibrary);
         startScreen.setOnLevelEnter(this::enterSelectedLevel);
         backgroundMusicManager.play();
         currentScreen = ArcadeState.START_SCREEN;
@@ -279,38 +265,41 @@ public class Main extends ApplicationAdapter {
         entities.add(new Obstacle("Bullet", x, y, BULLET_WIDTH, BULLET_HEIGHT, speed, damage));
     }
 
-    private void processNoteInput(float songTime) {
-        for (int lane = 0; lane < LANE_COUNT; lane++) {
-            if (!inputHandler.isLaneKeyJustPressed(lane)) continue;
+    private void judgeLane(int lane) {
+        float songTime = lastSongTime;
+        Notes best = null;
+        float bestDifference = Float.MAX_VALUE;
 
-            Notes best = null;
-            float bestDifference = Float.MAX_VALUE;
+        for (GameObject entity : entities) {
+            if (!(entity instanceof Notes note) || note.hasScored()) continue;
+            if (note.getLane().column != lane) continue;
 
-            for (GameObject entity : entities) {
-                if (!(entity instanceof Notes note) || note.hasScored()) continue;
-                if (note.getLane().column != lane) continue;
-
-                float difference = Math.abs(songTime - note.getHitTimeSeconds());
-                if (difference <= HIT_WINDOW && difference < bestDifference) {
-                    best = note;
-                    bestDifference = difference;
-                }
+            float difference = Math.abs(songTime - note.getHitTimeSeconds());
+            if (difference <= HIT_WINDOW && difference < bestDifference) {
+                best = note;
+                bestDifference = difference;
             }
+        }
 
-            if (best == null) continue;
+        if (best == null) return;
 
-            int points;
-            if (bestDifference <= PERFECT_WINDOW) {
-                points = 3;
-            } else if (bestDifference <= GOOD_WINDOW) {
-                points = 2;
-            } else {
-                points = 1;
-            }
+        int points;
+        if (bestDifference <= PERFECT_WINDOW) {
+            points = 3;
+        } else if (bestDifference <= GOOD_WINDOW) {
+            points = 2;
+        } else {
+            points = 1;
+        }
 
-            scoreService.noteHit(points);
-            best.setScored(points);
-            SoundManager.getInstance().playItemPickup();
+        scoreService.noteHit(points);
+        best.setScored(points);
+        SoundManager.getInstance().playItemPickup();
+    }
+
+    private void executeCommands(List<Command> commands) {
+        for (Command command : commands) {
+            command.execute();
         }
     }
 
@@ -397,41 +386,31 @@ public class Main extends ApplicationAdapter {
             return;
         }
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            returnToStartScreen();
-            return;
+        if (waitingToStart && chart != null && startCountdown > 0f) {
+            startCountdown -= delta;
+            if (startCountdown <= 0f) {
+                startCountdown = 0f;
+                startPlayback();
+            }
         }
 
-        if (waitingToStart) {
-            if (chart != null) {
-                if (startCountdown > 0f) {
-                    startCountdown -= delta;
-                    if (startCountdown <= 0f) {
-                        startCountdown = 0f;
-                        startPlayback();
-                    }
-                } else if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)
-                    || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-                    beginCountdown();
-                }
-            }
-        } else if (Gdx.input.isKeyJustPressed(Input.Keys.R) && (gameOver || chartFinished)) {
-            prepareChart();
-            beginCountdown();
+        boolean canStartManually = waitingToStart && startCountdown <= 0f && chart != null;
+        boolean canRestart = !waitingToStart && (gameOver || chartFinished);
+        executeCommands(inputHandler.pollControlCommands(canStartManually, canRestart));
+        if (currentScreen != ArcadeState.GAMEPLAY) {
+            return;
         }
 
         // Gameplay runs during the pre-roll too, so notes are already falling
         // when the song begins.
         if (!waitingToStart || startCountdown > 0f) {
-            List<Command> commands = inputHandler.handleInput(delta);
-            for (Command command : commands) command.execute(player, delta);
-
-            float songTime = currentSongTime(delta);
-
             if (!gameOver && !chartFinished) {
+                executeCommands(inputHandler.pollMovementCommands(delta));
+
+                float songTime = currentSongTime(delta);
                 spawnChartEvents(songTime);
                 updateEntities(delta);
-                processNoteInput(songTime);
+                executeCommands(inputHandler.pollLaneCommands());
                 processBulletCollisions();
                 cleanupEntities(songTime);
 

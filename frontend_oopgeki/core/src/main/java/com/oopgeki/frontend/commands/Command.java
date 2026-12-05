@@ -1,8 +1,9 @@
 package com.oopgeki.frontend.commands;
 
-import com.oopgeki.frontend.Player;
-
+/**
+ * Encapsulates a user-triggered action whose receiver is bound to the command.
+ */
+@FunctionalInterface
 public interface Command {
-    void execute(Player player, float delta);
+    void execute();
 }
-
