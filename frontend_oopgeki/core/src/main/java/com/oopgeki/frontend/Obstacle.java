@@ -4,7 +4,9 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.oopgeki.frontend.systems.AssetManager;
 
 public class Obstacle extends GameObject {
     private final String name;
@@ -45,9 +47,14 @@ public class Obstacle extends GameObject {
 
     @Override
     public void render(SpriteBatch batch) {
-        batch.setColor(Color.RED);
-        batch.draw(whitePixel, x, y, width, height);
-        batch.setColor(Color.WHITE);
+        TextureRegion region = AssetManager.getInstance().getRegion("bullet");
+        if (region != null) {
+            batch.setColor(Color.WHITE);
+            batch.draw(region, x, y, width, height);
+        } else {
+            batch.setColor(Color.WHITE);
+            batch.draw(whitePixel, x, y, width, height);
+        }
     }
 
     @Override

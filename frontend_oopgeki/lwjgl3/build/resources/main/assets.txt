@@ -1,9 +1,12 @@
+Bear5.png
 audio/bgm_Catastrophe in Bhava-agra.wav
+bullet.png
 charts/Tutorial.json
 fonts/PressStart2P-Regular.ttf
 libgdx.png
 music/bgm/main_bgm.ogg
 music/previews/power_trip_preview.ogg
+notes.png
 sfx/menu/level_open.wav
 sfx/menu/menu_confirm.wav
 sfx/menu/menu_move.wav
