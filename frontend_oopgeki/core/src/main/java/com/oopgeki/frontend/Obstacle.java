@@ -1,5 +1,6 @@
 package com.oopgeki.frontend;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -9,11 +10,16 @@ import com.badlogic.gdx.math.Rectangle;
 import com.oopgeki.frontend.systems.AssetManager;
 
 public class Obstacle extends GameObject {
-    private final String name;
+    private String name;
     private float speed;
-    private final int damage;
+    private int damage;
     private boolean hitPlayer;
+    private boolean destroyed;
     private static Texture whitePixel;
+
+    public Obstacle() {
+        ensureWhitePixel();
+    }
 
     public Obstacle(String name) {
         this(name, 160, 430, 30f, 100f, 400f, 10);
@@ -24,6 +30,21 @@ public class Obstacle extends GameObject {
     }
 
     public Obstacle(String name, float x, float y, float width, float height, float speed, int damage) {
+        ensureWhitePixel();
+        init(name, x, y, width, height, speed, damage);
+    }
+
+    private static void ensureWhitePixel() {
+        if (whitePixel == null && Gdx.gl != null) {
+            Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+            pixmap.setColor(Color.WHITE);
+            pixmap.fill();
+            whitePixel = new Texture(pixmap);
+            pixmap.dispose();
+        }
+    }
+
+    public void init(String name, float x, float y, float width, float height, float speed, int damage) {
         this.name = name;
         this.x = x;
         this.y = y;
@@ -31,13 +52,18 @@ public class Obstacle extends GameObject {
         this.height = height;
         this.speed = speed;
         this.damage = damage;
-        if (whitePixel == null) {
-            Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-            pixmap.setColor(Color.WHITE);
-            pixmap.fill();
-            whitePixel = new Texture(pixmap);
-            pixmap.dispose();
-        }
+        this.hitPlayer = false;
+        this.destroyed = false;
+    }
+
+    public void destroy() {
+        this.destroyed = true;
+        this.hitPlayer = false;
+        this.name = null;
+    }
+
+    public boolean isDestroyed() {
+        return destroyed;
     }
 
     @Override

@@ -22,10 +22,10 @@ import com.oopgeki.frontend.commands.InputHandler;
 import com.oopgeki.frontend.screens.ArcadeState;
 import com.oopgeki.frontend.screens.StartScreen;
 import com.oopgeki.frontend.systems.AssetManager;
+import com.oopgeki.frontend.systems.Pool;
 import com.oopgeki.frontend.systems.SoundManager;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 public class Main extends ApplicationAdapter {
@@ -46,6 +46,7 @@ public class Main extends ApplicationAdapter {
     private ShapeRenderer shapeRenderer;
     private BitmapFont font;
     private List<GameObject> entities;
+    private Pool poolManager;
     private InputHandler inputHandler;
     private Player player;
     private ScoreService scoreService;
@@ -88,6 +89,8 @@ public class Main extends ApplicationAdapter {
 
     private void prepareChart() {
         entities.clear();
+        poolManager.clearNotes();
+        poolManager.clearBullets();
         scoreService = new ScoreService(0);
 
         player = new Player("Reimu Hakurei");
@@ -159,6 +162,8 @@ public class Main extends ApplicationAdapter {
     private void returnToStartScreen() {
         SoundManager.getInstance().stopMusic();
         entities.clear();
+        poolManager.clearNotes();
+        poolManager.clearBullets();
         startScreen.reset();
         currentScreen = ArcadeState.START_SCREEN;
     }
@@ -176,6 +181,7 @@ public class Main extends ApplicationAdapter {
             this::returnToStartScreen
         );
         entities = new ArrayList<>();
+        poolManager = new Pool();
 
         SoundManager.getInstance().init();
         AssetManager.getInstance().init();
@@ -246,8 +252,8 @@ public class Main extends ApplicationAdapter {
         float y = HIT_LINE_Y + (hitTime - songTime) * chart.noteSpeed;
         y = Math.min(y, noteSpawnY());
 
-        entities.add(new Notes(1, event.lane, hitTime, x, y,
-            noteWidth, 80f, chart.noteSpeed));
+        poolManager.spawnNotes(1, event.lane, hitTime, x, y,
+            noteWidth, 80f, chart.noteSpeed);
     }
 
     private void spawnBullet(BulletEvent event, float songTime) {
@@ -264,7 +270,7 @@ public class Main extends ApplicationAdapter {
         float y = PLAYER_Y + (hitTime - songTime) * speed;
         y = Math.min(y, bulletSpawnY());
 
-        entities.add(new Obstacle("Bullet", x, y, BULLET_WIDTH, BULLET_HEIGHT, speed, damage));
+        poolManager.spawnBullet("Bullet", x, y, BULLET_WIDTH, BULLET_HEIGHT, speed, damage);
     }
 
     private void judgeLane(int lane) {
@@ -272,8 +278,8 @@ public class Main extends ApplicationAdapter {
         Notes best = null;
         float bestDifference = Float.MAX_VALUE;
 
-        for (GameObject entity : entities) {
-            if (!(entity instanceof Notes note) || note.hasScored()) continue;
+        for (Notes note : poolManager.getActiveNotes()) {
+            if (note.hasScored()) continue;
             if (note.getLane().column != lane) continue;
 
             float difference = Math.abs(songTime - note.getHitTimeSeconds());
@@ -308,8 +314,8 @@ public class Main extends ApplicationAdapter {
     private void processBulletCollisions() {
         if (player.isDead()) return;
 
-        for (GameObject entity : entities) {
-            if (!(entity instanceof Obstacle bullet) || bullet.hasHitPlayer()) continue;
+        for (Obstacle bullet : poolManager.getActiveBullets()) {
+            if (bullet.hasHitPlayer()) continue;
             if (!bullet.getHitbox().overlaps(player.getHitbox())) continue;
 
             bullet.setHitPlayer(true);
@@ -325,23 +331,12 @@ public class Main extends ApplicationAdapter {
         for (GameObject entity : entities) {
             entity.update(delta);
         }
+        poolManager.update(delta);
     }
 
     private void cleanupEntities(float songTime) {
-        Iterator<GameObject> iterator = entities.iterator();
-        while (iterator.hasNext()) {
-            GameObject entity = iterator.next();
-
-            if (entity instanceof Notes note) {
-                if (note.isFadeComplete() || note.isMissed(songTime) || note.isOutOfBounds()) {
-                    iterator.remove();
-                }
-            } else if (entity instanceof Obstacle obstacle && obstacle.hasHitPlayer()) {
-                iterator.remove();
-            } else if (entity.isOutOfBounds()) {
-                iterator.remove();
-            }
-        }
+        poolManager.cleanup(songTime);
+        entities.removeIf(GameObject::isOutOfBounds);
     }
 
     private void finishChart() {
@@ -429,6 +424,7 @@ public class Main extends ApplicationAdapter {
 
         batch.begin();
         for (GameObject entity : entities) entity.render(batch);
+        poolManager.render(batch);
 
         font.setColor(Color.WHITE);
         if (chart != null) {

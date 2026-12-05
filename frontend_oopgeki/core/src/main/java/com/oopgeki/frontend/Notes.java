@@ -1,5 +1,6 @@
 package com.oopgeki.frontend;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -13,8 +14,8 @@ public class Notes extends GameObject {
 
     private int score;
     private float speed;
-    private final Lane lane;
-    private final float hitTimeSeconds;
+    private Lane lane;
+    private float hitTimeSeconds;
     private float missWindowSeconds = 0.18f;
 
     private static Texture whitePixel;
@@ -28,10 +29,31 @@ public class Notes extends GameObject {
     private final float fadeDuration = 0.35f;
 
     private Color noteColor = Color.WHITE;
+    private boolean destroyed = false;
+
+    public Notes() {
+        ensureWhitePixel();
+    }
 
     public Notes(int score, Lane lane, float hitTimeSeconds, float x, float y,
                  float width, float height, float speed) {
+        ensureWhitePixel();
+        init(score, lane, hitTimeSeconds, x, y, width, height, speed);
+    }
 
+    private static void ensureWhitePixel() {
+        if (whitePixel == null && Gdx.gl != null) {
+            Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+            pixmap.setColor(Color.WHITE);
+            pixmap.fill();
+
+            whitePixel = new Texture(pixmap);
+            pixmap.dispose();
+        }
+    }
+
+    public void init(int score, Lane lane, float hitTimeSeconds, float x, float y,
+                     float width, float height, float speed) {
         this.score = score;
         this.lane = lane;
         this.hitTimeSeconds = hitTimeSeconds;
@@ -40,15 +62,26 @@ public class Notes extends GameObject {
         this.width = width;
         this.height = height;
         this.speed = speed;
+        this.scored = false;
+        this.scoredPoints = 0;
+        this.alpha = 1f;
+        this.fadeTimer = 0f;
+        this.noteColor = Color.WHITE;
+        this.destroyed = false;
+    }
 
-        if (whitePixel == null) {
-            Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-            pixmap.setColor(Color.WHITE);
-            pixmap.fill();
+    public void destroy() {
+        this.destroyed = true;
+        this.lane = null;
+        this.scored = false;
+        this.scoredPoints = 0;
+        this.alpha = 1f;
+        this.fadeTimer = 0f;
+        this.noteColor = Color.WHITE;
+    }
 
-            whitePixel = new Texture(pixmap);
-            pixmap.dispose();
-        }
+    public boolean isDestroyed() {
+        return destroyed;
     }
 
     @Override
