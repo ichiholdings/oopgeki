@@ -214,6 +214,11 @@ public class Main extends ApplicationAdapter {
         backgroundMusicManager = new BackgroundMusicManager();
         soundEffectManager = new SoundEffectManager();
         startScreen = new StartScreen(backgroundMusicManager, soundEffectManager, chartLibrary);
+
+        startScreen.setOnPlayerRegistered(name -> {
+            playerName = name;
+        });
+
         startScreen.setOnLevelEnter(this::enterSelectedLevel);
         backgroundMusicManager.play();
         currentScreen = ArcadeState.START_SCREEN;

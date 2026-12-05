@@ -12,7 +12,7 @@ public class SoundEffectManager implements Disposable {
     private final Sound readyMove;
 
     // Volume seluruh SFX
-    private float volume = 0.9f;
+    private float volume = 1.5f;
 
     public SoundEffectManager() {
 

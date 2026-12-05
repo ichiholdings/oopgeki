@@ -6,6 +6,8 @@ import com.badlogic.gdx.utils.Disposable;
 
 public class SongPreviewManager implements Disposable {
 
+    private static final float PREVIEW_DURATION = 15f;
+
     // Audio preview yang sedang diputar
     private Music currentPreview;
 
@@ -14,6 +16,9 @@ public class SongPreviewManager implements Disposable {
 
     // Volume preview
     private float volume = 0.6f;
+
+    // Waktu preview
+    private float previewTime = 0f;
 
     public void playPreview(String filePath) {
         if (filePath == null || filePath.isBlank()) {
@@ -32,12 +37,10 @@ public class SongPreviewManager implements Disposable {
 
         // Memastikan file audio tersedia
         if (!Gdx.files.internal(filePath).exists()) {
-
             Gdx.app.log(
                 "Song Preview",
                 "File not found: " + filePath
             );
-
             return;
         }
 
@@ -47,30 +50,40 @@ public class SongPreviewManager implements Disposable {
         );
 
         currentPath = filePath;
+        previewTime = 0f;
 
-        // Pengaturan audio
-        currentPreview.setLooping(true);
+        currentPreview.setLooping(false);
         currentPreview.setVolume(volume);
-
-        // Memutar preview
         currentPreview.play();
     }
 
+    public void update(float delta) {
+        if (currentPreview == null || !currentPreview.isPlaying()) {
+            return;
+        }
+
+        previewTime += delta;
+
+        // Mengulang preview setelah 15 detik
+        if (previewTime >= PREVIEW_DURATION) {
+            previewTime = 0f;
+            currentPreview.setPosition(0f);
+            currentPreview.play();
+        }
+    }
+
     public void stopPreview() {
-
         if (currentPreview != null) {
-
             currentPreview.stop();
             currentPreview.dispose();
-
             currentPreview = null;
         }
 
         currentPath = null;
+        previewTime = 0f;
     }
 
     public void setVolume(float volume) {
-
         this.volume = Math.max(0f, Math.min(1f, volume));
 
         if (currentPreview != null) {

@@ -20,6 +20,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.utils.Disposable;
 
+import java.util.function.Consumer;
+
 public class StartScreen implements Disposable {
 
     // Resolusi game
@@ -61,6 +63,10 @@ public class StartScreen implements Disposable {
     // Song selection
     private SongSelectionScreen songSelectionScreen;
 
+    // Player registration
+    private PlayerRegistrationScreen playerRegistrationScreen;
+    private Consumer<String> onPlayerRegistered;
+
     // Arcade transition
     private ArcadeTransition arcadeTransition;
     private Runnable onLevelEnter;
@@ -68,9 +74,7 @@ public class StartScreen implements Disposable {
 
     private final BackgroundMusicManager backgroundMusicManager;
     private final SoundEffectManager soundEffectManager;
-    private final Command startSongSelectionCommand = this::enterSongSelection;
-    private final CommandBindings songSelectionBackBindings =
-        new CommandBindings().bind(this::returnToStartScreen, Input.Keys.A, Input.Keys.LEFT);
+    private final Command startSongSelectionCommand = this::enterPlayerRegistration;
 
     public StartScreen(
         BackgroundMusicManager backgroundMusicManager,
@@ -94,6 +98,13 @@ public class StartScreen implements Disposable {
         // Inisialisasi arcade transition
         arcadeTransition = new ArcadeTransition();
 
+        // Inisialisasi player registration
+        playerRegistrationScreen = new PlayerRegistrationScreen(soundEffectManager);
+
+        playerRegistrationScreen.setOnBackToStartScreen(
+            this::returnToStartScreen
+        );
+
         // Inisialisasi song selection
         songSelectionScreen = new SongSelectionScreen(
             backgroundMusicManager,
@@ -101,10 +112,49 @@ public class StartScreen implements Disposable {
             chartLibrary
         );
 
+        songSelectionScreen.setOnBackToRegistration(
+            this::enterPlayerRegistration
+        );
+
         // Callback ketika player memilih YES
         songSelectionScreen.setOnYesConfirmed(
             arcadeTransition::start
         );
+    }
+
+    private void enterPlayerRegistration() {
+        soundEffectManager.playMenuMove();
+
+        arcadeState = ArcadeState.PLAYER_REGISTRATION;
+    }
+
+    private void returnToStartScreen() {
+        soundEffectManager.playMenuMove();
+        songSelectionScreen.resetSelection();
+
+        arcadeState = ArcadeState.START_SCREEN;
+
+        backgroundMusicManager.setVolume(0.5f);
+        backgroundMusicManager.play();
+
+        animationTime = 0f;
+        blinkTimer = 0f;
+        showText = true;
+    }
+
+    private void completePlayerRegistration(String username) {
+
+        // Mengirim username ke Main
+        if (onPlayerRegistered != null) {
+            onPlayerRegistered.accept(username);
+        }
+
+        // Lanjut ke Song Selection
+        enterSongSelection();
+    }
+
+    public void setOnPlayerRegistered(Consumer<String> callback) {
+        this.onPlayerRegistered = callback;
     }
 
     private void loadTextures() {
@@ -206,41 +256,19 @@ public class StartScreen implements Disposable {
         arcadeState = ArcadeState.SONG_SELECTION;
     }
 
-    private void returnToStartScreen() {
-        // SFX Back
-        soundEffectManager.playMenuMove();
-
-        songSelectionScreen.resetSelection();
-
-        // Kembali ke Start Screen
-        arcadeState = ArcadeState.START_SCREEN;
-
-        // Mengembalikan volume main BGM
-        backgroundMusicManager.setVolume(0.5f);
-        backgroundMusicManager.play();
-
-        // Reset animasi Start Screen
-        animationTime = 0f;
-        blinkTimer = 0f;
-        showText = true;
-    }
-
     private void handleInput() {
-        // Mengunci input selama arcade transition
-        if (arcadeTransition.isActive()
-            || arcadeTransition.isFinished()) {
-            return;
-        }
-
         if (arcadeState == ArcadeState.START_SCREEN) {
+
             if (KeySource.GDX.isKeyJustPressed(Input.Keys.ANY_KEY)) {
                 startSongSelectionCommand.execute();
             }
-        } else if (arcadeState == ArcadeState.SONG_SELECTION
-                && !songSelectionScreen.isDifficultyExpanded()) {
-            Command command = songSelectionBackBindings.pollFirst(KeySource.GDX);
-            if (command != null) {
-                command.execute();
+
+        } else if (arcadeState == ArcadeState.PLAYER_REGISTRATION) {
+
+            String username = playerRegistrationScreen.handleInput();
+
+            if (username != null) {
+                completePlayerRegistration(username);
             }
         }
     }
@@ -355,6 +383,14 @@ public class StartScreen implements Disposable {
 
             renderStartPrompt(batch);
 
+        } else if (arcadeState == ArcadeState.PLAYER_REGISTRATION) {
+
+            // Background menggunakan animasi Song Selection
+            songSelectionScreen.renderRegistrationBackground(batch, delta);
+
+            // Teks registrasi
+            playerRegistrationScreen.render(batch);
+
         } else {
 
             // Song Selection
@@ -430,6 +466,8 @@ public class StartScreen implements Disposable {
         pixelFont.dispose();
 
         songSelectionScreen.dispose();
+
+        playerRegistrationScreen.dispose();
 
         arcadeTransition.dispose();
     }

@@ -126,6 +126,7 @@ public class SongSelectionScreen implements Disposable {
 
     // Callback untuk memulai arcade transition
     private Runnable onYesConfirmed;
+    private Runnable onBackToRegistration;
 
     // Index preview terakhir
     private int lastPreviewIndex = -1;
@@ -147,6 +148,7 @@ public class SongSelectionScreen implements Disposable {
 
     // Mencegah input Start Screen terbaca di Song Selection
     private boolean skipInput = false;
+    private boolean backRequested = false;
 
     // Skala animasi popup judul lagu
     private final float[] songScales;
@@ -175,6 +177,7 @@ public class SongSelectionScreen implements Disposable {
     private final CommandBindings songListBindings = new CommandBindings()
         .bind(this::selectPreviousSong, Input.Keys.W, Input.Keys.UP)
         .bind(this::selectNextSong, Input.Keys.S, Input.Keys.DOWN)
+        .bind(this::backToRegistration, Input.Keys.A, Input.Keys.LEFT)
         .bind(this::openDifficulty, Input.Keys.D, Input.Keys.RIGHT);
 
     public SongSelectionScreen(
@@ -219,6 +222,10 @@ public class SongSelectionScreen implements Disposable {
 
     public void setOnYesConfirmed(Runnable callback) {
         this.onYesConfirmed = callback;
+    }
+
+    public void setOnBackToRegistration(Runnable callback) {
+        this.onBackToRegistration = callback;
     }
 
     private void loadAnimation() {
@@ -371,6 +378,17 @@ public class SongSelectionScreen implements Disposable {
         songConfirmed = false;
     }
 
+    private void backToRegistration() {
+        previewManager.stopPreview();
+        lastPreviewIndex = -1;
+
+        backRequested = true;
+
+        if (onBackToRegistration != null) {
+            onBackToRegistration.run();
+        }
+    }
+
     private void handleInput() {
         CommandBindings activeBindings;
         if (readyScreen) {
@@ -445,6 +463,7 @@ public class SongSelectionScreen implements Disposable {
         updateBackgroundMusic();
 
         // Memperbarui audio preview
+        previewManager.update(delta);
         updatePreview();
 
         updateMarquee(delta);
@@ -491,12 +510,17 @@ public class SongSelectionScreen implements Disposable {
             handleInput();
         }
 
+        // Menghentikan proses render Song Selection
+        // jika pengguna kembali ke Player Registration
+        if (backRequested) {
+            backRequested = false;
+            return;
+        }
+
         update(delta);
 
-        // Background tetap sama
         renderBackground(batch);
 
-        // Menentukan tampilan layar arcade
         if (readyScreen) {
             renderReadyScreen(batch);
         } else {
@@ -516,6 +540,11 @@ public class SongSelectionScreen implements Disposable {
             FRAME_WIDTH,
             FRAME_HEIGHT
         );
+    }
+
+    public void renderRegistrationBackground(SpriteBatch batch, float delta) {
+        animationTime += delta;
+        renderBackground(batch);
     }
 
     private void renderReadyScreen(SpriteBatch batch) {
