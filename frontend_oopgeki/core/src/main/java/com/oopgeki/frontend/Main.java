@@ -19,6 +19,8 @@ import com.oopgeki.frontend.chart.ChartRuntime;
 import com.oopgeki.frontend.chart.NoteEvent;
 import com.oopgeki.frontend.commands.Command;
 import com.oopgeki.frontend.commands.InputHandler;
+import com.oopgeki.frontend.network.ScoreboardFacade;
+import com.oopgeki.frontend.network.ScoreEntry;
 import com.oopgeki.frontend.screens.ArcadeState;
 import com.oopgeki.frontend.screens.StartScreen;
 import com.oopgeki.frontend.systems.AssetManager;
@@ -41,6 +43,7 @@ public class Main extends ApplicationAdapter {
     private static final float GOOD_WINDOW = 0.12f;
     private static final float HIT_WINDOW = 0.18f;
     private static final float START_COUNTDOWN_SECONDS = 2f;
+    private static final int LEADERBOARD_LIMIT = 5;
 
     private SpriteBatch batch;
     private ShapeRenderer shapeRenderer;
@@ -50,6 +53,12 @@ public class Main extends ApplicationAdapter {
     private InputHandler inputHandler;
     private Player player;
     private ScoreService scoreService;
+    private ScoreboardFacade scoreboard;
+    private String playerName = "Reimu Hakurei";
+    private final List<ScoreEntry> leaderboard = new ArrayList<>();
+    private String leaderboardStatus = "";
+    private int submittedRunId = 0;
+    private boolean scoreSubmittedThisRun;
 
     private ChartLibrary chartLibrary;
     private Chart chart;
@@ -93,9 +102,13 @@ public class Main extends ApplicationAdapter {
         poolManager.clearBullets();
         scoreService = new ScoreService(0);
 
-        player = new Player("Reimu Hakurei");
+        player = new Player(playerName);
         entities.add(player);
 
+        submittedRunId++;
+        scoreSubmittedThisRun = false;
+        leaderboard.clear();
+        leaderboardStatus = "";
         chartFinished = false;
         gameOver = false;
         waitingToStart = true;
@@ -173,6 +186,17 @@ public class Main extends ApplicationAdapter {
         batch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
         font = new BitmapFont();
+        playerName = resolvePlayerName();
+        scoreboard = new ScoreboardFacade();
+
+        scoreboard.checkHealth(healthy -> {
+            if (healthy) {
+                System.out.println("[Oopgeki] Backend connected!");
+            } else {
+                System.out.println("[Oopgeki] Backend unavailable!");
+            }
+        });
+
         inputHandler = new InputHandler(
             () -> player,
             this::judgeLane,
@@ -343,12 +367,93 @@ public class Main extends ApplicationAdapter {
         chartFinished = true;
         statusText = "CLEAR!  Press R to restart or ESC for menu.";
         SoundManager.getInstance().stopMusic();
+        submitRunScore();
     }
 
     private void finishGame() {
         gameOver = true;
         statusText = "GAME OVER  Press R to restart or ESC for menu.";
         SoundManager.getInstance().stopMusic();
+        submitRunScore();
+    }
+
+    private static String resolvePlayerName() {
+        String prop = System.getProperty("oopgeki.playerName");
+        if (prop != null && !prop.isBlank()) {
+            return prop.trim();
+        }
+        String env = System.getenv("OOPGEKI_PLAYER_NAME");
+        if (env != null && !env.isBlank()) {
+            return env.trim();
+        }
+        return "Reimu Hakurei";
+    }
+
+    private void submitRunScore() {
+
+        if (scoreSubmittedThisRun || scoreboard == null) {
+            return;
+        }
+
+        scoreSubmittedThisRun = true;
+
+        final int runId = submittedRunId;
+
+        leaderboardStatus = "Saving score...";
+
+        scoreboard.submitScore(
+            playerName,
+            scoreService.getScore(),
+
+            saved -> {
+                if (runId != submittedRunId) {
+                    return;
+                }
+
+                leaderboardStatus =
+                    "Score saved! Loading leaderboard...";
+
+                fetchLeaderboard(runId);
+            },
+
+            error -> {
+                if (runId != submittedRunId) {
+                    return;
+                }
+
+                leaderboardStatus =
+                    "Offline (score not saved): " + error;
+            }
+        );
+    }
+
+    private void fetchLeaderboard(int runId) {
+
+        scoreboard.fetchLeaderboard(
+            LEADERBOARD_LIMIT,
+
+            entries -> {
+                if (runId != submittedRunId) {
+                    return;
+                }
+
+                leaderboard.clear();
+                leaderboard.addAll(entries);
+
+                leaderboardStatus = entries.isEmpty()
+                    ? "Leaderboard: (empty)"
+                    : "Top " + entries.size() + " Leaderboard:";
+            },
+
+            error -> {
+                if (runId != submittedRunId) {
+                    return;
+                }
+
+                leaderboardStatus =
+                    "Could not load leaderboard: " + error;
+            }
+        );
     }
 
     private void renderLaneGuides() {
@@ -447,6 +552,29 @@ public class Main extends ApplicationAdapter {
         if (!statusText.isEmpty()) {
             font.setColor(Color.YELLOW);
             font.draw(batch, statusText, 15f, 150f);
+        }
+
+        if ((chartFinished || gameOver) && !leaderboardStatus.isEmpty()) {
+            float y = Gdx.graphics.getHeight() - 110f;
+            font.setColor(Color.CYAN);
+            font.draw(batch, leaderboardStatus, 15f, y);
+            y -= 24f;
+            font.setColor(Color.WHITE);
+            for (int i = 0; i < leaderboard.size(); i++) {
+
+                ScoreEntry entry = leaderboard.get(i);
+
+                font.draw(
+                    batch,
+                    "#" + (i + 1)
+                        + "  " + entry.getPlayerName()
+                        + "  -  " + entry.getPoint(),
+                    15f,
+                    y
+                );
+
+                y -= 22f;
+            }
         }
         batch.end();
     }
