@@ -18,6 +18,7 @@ public class ScoreboardObserver implements GameObserver {
     private final int leaderboardLimit;
     private final List<ScoreEntry> leaderboard = new ArrayList<>();
     private String playerName;
+    private String levelName = "";
     private String leaderboardStatus = "";
     private int submittedRunId = 0;
     private boolean scoreSubmittedThisRun = false;
@@ -46,6 +47,7 @@ public class ScoreboardObserver implements GameObserver {
     @Override
     public void onGameStarted(String chartTitle, int maxHp) {
         resetForNewRun();
+        this.levelName = chartTitle;
     }
 
     @Override
@@ -74,6 +76,7 @@ public class ScoreboardObserver implements GameObserver {
 
         scoreboard.submitScore(
             playerName,
+            levelName,
             finalScore,
             saved -> {
                 if (runId != submittedRunId) {

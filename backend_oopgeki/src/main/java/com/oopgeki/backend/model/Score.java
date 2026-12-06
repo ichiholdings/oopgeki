@@ -17,6 +17,9 @@ public class Score {
     @Column(name = "player_name", nullable = false)
     private String playerName;
 
+    @Column(name = "level_name")
+    private String levelName;
+
     @Column(name= "points", nullable = false)
     private Integer point;
 
@@ -27,7 +30,12 @@ public class Score {
     public Score(){}
 
     public Score(String playerName, Integer point){
+        this(playerName, "Unknown", point);
+    }
+
+    public Score(String playerName, String levelName, Integer point){
         this.playerName = playerName;
+        this.levelName = levelName;
         this.point = point;
     }
 
@@ -62,5 +70,13 @@ public class Score {
 
     public void setPlayerName(String playerName) {
         this.playerName = playerName;
+    }
+
+    public String getLevelName() {
+        return levelName;
+    }
+
+    public void setLevelName(String levelName) {
+        this.levelName = levelName;
     }
 }

@@ -59,12 +59,14 @@ public class ScoreboardFacade {
     private static class ScoreSubmission {
 
         private String playerName;
+        private String levelName;
         private int point;
 
         private ScoreSubmission() {}
 
-        private ScoreSubmission(String playerName, int point) {
+        private ScoreSubmission(String playerName, String levelName, int point) {
             this.playerName = playerName;
+            this.levelName = levelName;
             this.point = point;
         }
     }
@@ -100,6 +102,19 @@ public class ScoreboardFacade {
         Consumer<ScoreEntry> onSaved,
         Consumer<String> onError
     ) {
+        submitScore(playerName, null, points, onSaved, onError);
+    }
+
+    /**
+     * POST /api/scores
+     */
+    public void submitScore(
+        String playerName,
+        String levelName,
+        long points,
+        Consumer<ScoreEntry> onSaved,
+        Consumer<String> onError
+    ) {
 
         // Clamp score to Integer range
         int point = (int) Math.max(
@@ -112,8 +127,13 @@ public class ScoreboardFacade {
                 ? "Player"
                 : playerName.trim();
 
+        String safeLevelName =
+            (levelName == null || levelName.isBlank())
+                ? "Unknown"
+                : levelName.trim();
+
         ScoreSubmission submission =
-            new ScoreSubmission(safeName, point);
+            new ScoreSubmission(safeName, safeLevelName, point);
 
         Net.HttpRequest request = new com.badlogic.gdx.net.HttpRequestBuilder()
             .newRequest()

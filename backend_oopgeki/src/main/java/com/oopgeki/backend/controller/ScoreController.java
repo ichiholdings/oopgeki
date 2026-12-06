@@ -70,11 +70,13 @@ public class ScoreController {
     // TODO:
     // 1. Beri anotasi yang sesuai untuk endpoint GET beserta endpoint yang sesuai
     @GetMapping("/leaderboard")
-    public ResponseEntity<List<Score>> getLeaderboardByPoint(@RequestParam(defaultValue = "10") Integer limit){
+    public ResponseEntity<List<Score>> getLeaderboardByPoint(
+            @RequestParam(defaultValue = "10") Integer limit,
+            @RequestParam(required = false) String levelName){
         // 4. Gunakan scoreService untuk memanggil getLeaderboard() dengan parameter yang sesuai
         //    dan simpan scores tersebut ke suatu variabel menggunakan List
         // 5. Kembalikan variabel berisi scores tersebut
-        List<Score> newLeaderboardList = scoreService.getLeaderboard(limit);
+        List<Score> newLeaderboardList = scoreService.getLeaderboard(limit, levelName);
         return ResponseEntity.ok(newLeaderboardList);
     }
 

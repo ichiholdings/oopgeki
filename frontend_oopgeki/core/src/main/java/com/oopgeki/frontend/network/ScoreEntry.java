@@ -5,6 +5,7 @@ public class ScoreEntry {
 
     private String scoreId;
     private String playerName;
+    private String levelName;
     private int point;
     private String createdAt;
 
@@ -17,6 +18,10 @@ public class ScoreEntry {
 
     public String getPlayerName() {
         return playerName;
+    }
+
+    public String getLevelName() {
+        return levelName;
     }
 
     public int getPoint() {

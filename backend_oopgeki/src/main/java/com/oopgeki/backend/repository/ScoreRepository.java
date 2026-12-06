@@ -3,6 +3,7 @@ package com.oopgeki.backend.repository;
 import com.oopgeki.backend.model.Score;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.domain.Pageable;
 
@@ -26,4 +27,7 @@ public interface ScoreRepository extends JpaRepository<Score, UUID> {
 
     @Query("SELECT s FROM Score s ORDER BY s.point DESC")
     List<Score> findTopScores(Pageable pageable);
+
+    @Query("SELECT s FROM Score s WHERE s.levelName = :levelName ORDER BY s.point DESC")
+    List<Score> findTopScoresByLevelName(@Param("levelName") String levelName, Pageable pageable);
 }

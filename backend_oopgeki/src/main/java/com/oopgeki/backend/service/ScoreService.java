@@ -22,6 +22,11 @@ public class ScoreService {
     // hint: gunakan scoreRepository untuk menyimpan score baru ke database
 
     public Score createScore(Score score){
+        if (score.getLevelName() == null || score.getLevelName().isBlank()) {
+            score.setLevelName("Unknown");
+        } else {
+            score.setLevelName(score.getLevelName().trim());
+        }
         return scoreRepository.save(score);
     }
 
@@ -52,6 +57,13 @@ public class ScoreService {
     public List<Score> getLeaderboard(Integer limit) {
         // TODO: Gunakan scoreRepository untuk mencari Top Scores dan berikan parameter yang sesuai
         return scoreRepository.findTopScores(PageRequest.of(0, limit));
+    }
+
+    public List<Score> getLeaderboard(Integer limit, String levelName) {
+        if (levelName == null || levelName.isBlank()) {
+            return getLeaderboard(limit);
+        }
+        return scoreRepository.findTopScoresByLevelName(levelName.trim(), PageRequest.of(0, limit));
     }
 
     public void deleteScore(UUID scoreId) {

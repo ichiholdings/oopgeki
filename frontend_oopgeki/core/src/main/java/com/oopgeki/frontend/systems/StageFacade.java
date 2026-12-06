@@ -43,7 +43,6 @@ public class StageFacade {
     private static final float NOTE_MISS_WINDOW = 0.18f;
     private static final float PLAYER_Y = 50f;
     private static final float NOTE_LANE_MARGIN = 8f;
-    private static final float NOTE_HEIGHT = 80f;
     private static final float BULLET_WIDTH = 18f;
     private static final float BULLET_HEIGHT = 48f;
     private static final float START_COUNTDOWN_SECONDS = 2f;
