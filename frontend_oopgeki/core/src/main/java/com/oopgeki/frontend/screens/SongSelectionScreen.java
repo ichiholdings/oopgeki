@@ -1,13 +1,8 @@
 package com.oopgeki.frontend.screens;
 
 import com.oopgeki.frontend.audio.SongPreviewManager;
-import com.oopgeki.frontend.audio.BackgroundMusicManager;
-import com.oopgeki.frontend.audio.SoundEffectManager;
 import com.oopgeki.frontend.chart.Chart;
 import com.oopgeki.frontend.chart.ChartLibrary;
-import com.oopgeki.frontend.commands.Command;
-import com.oopgeki.frontend.commands.CommandBindings;
-import com.oopgeki.frontend.commands.KeySource;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,7 +27,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.Align;
 
-public class SongSelectionScreen implements Disposable {
+public class SongSelectionScreen implements Disposable, SongMenuActions {
 
     // Resolusi dan pengaturan animasi
     private static final int FRAME_WIDTH = 480;
@@ -121,23 +116,9 @@ public class SongSelectionScreen implements Disposable {
     private final SongPreviewManager previewManager =
         new SongPreviewManager();
 
-    private final BackgroundMusicManager backgroundMusicManager;
-    private final SoundEffectManager soundEffectManager;
-
-    // Callback untuk memulai arcade transition
-    private Runnable onYesConfirmed;
-    private Runnable onBackToRegistration;
-
     // Index preview terakhir
     private int lastPreviewIndex = -1;
     private int selectedDifficulty = 0;
-
-    // Status pemilihan difficulty
-    private boolean difficultyExpanded = false;
-    private boolean songConfirmed = false;
-
-    // Status tampilan Ready Screen
-    private boolean readyScreen = false;
 
     // Pilihan YES atau NO
     private boolean readyYesSelected = true;
@@ -145,10 +126,6 @@ public class SongSelectionScreen implements Disposable {
     // Skala animasi popup pilihan
     private float yesScale = 1.25f;
     private float noScale = 1f;
-
-    // Mencegah input Start Screen terbaca di Song Selection
-    private boolean skipInput = false;
-    private boolean backRequested = false;
 
     // Skala animasi popup judul lagu
     private final float[] songScales;
@@ -163,30 +140,7 @@ public class SongSelectionScreen implements Disposable {
     private static final float PADDING_LEFT = 30f;
     private static final float PADDING_TOP = 25f;
 
-    private final CommandBindings readyBindings = new CommandBindings()
-        .bind(this::selectReadyYes, Input.Keys.A, Input.Keys.LEFT)
-        .bind(this::selectReadyNo, Input.Keys.D, Input.Keys.RIGHT)
-        .bind(this::confirmReadySelection, Input.Keys.ENTER, Input.Keys.SPACE);
-
-    private final CommandBindings difficultyBindings = new CommandBindings()
-        .bind(this::closeDifficultyWithSfx, Input.Keys.A, Input.Keys.LEFT)
-        .bind(this::selectPreviousDifficulty, Input.Keys.W, Input.Keys.UP)
-        .bind(this::selectNextDifficulty, Input.Keys.S, Input.Keys.DOWN)
-        .bind(this::confirmDifficulty, Input.Keys.D, Input.Keys.RIGHT);
-
-    private final CommandBindings songListBindings = new CommandBindings()
-        .bind(this::selectPreviousSong, Input.Keys.W, Input.Keys.UP)
-        .bind(this::selectNextSong, Input.Keys.S, Input.Keys.DOWN)
-        .bind(this::backToRegistration, Input.Keys.A, Input.Keys.LEFT)
-        .bind(this::openDifficulty, Input.Keys.D, Input.Keys.RIGHT);
-
-    public SongSelectionScreen(
-        BackgroundMusicManager backgroundMusicManager,
-        SoundEffectManager soundEffectManager,
-        ChartLibrary chartLibrary
-    ) {
-        this.backgroundMusicManager = backgroundMusicManager;
-        this.soundEffectManager = soundEffectManager;
+    public SongSelectionScreen(ChartLibrary chartLibrary) {
         this.songEntries = buildSongEntries(chartLibrary);
         this.songScales = new float[this.songEntries.size()];
         if (this.songScales.length > 0) {
@@ -220,13 +174,7 @@ public class SongSelectionScreen implements Disposable {
         return Collections.unmodifiableList(entries);
     }
 
-    public void setOnYesConfirmed(Runnable callback) {
-        this.onYesConfirmed = callback;
-    }
-
-    public void setOnBackToRegistration(Runnable callback) {
-        this.onBackToRegistration = callback;
-    }
+    // Removed callback setters handled by states
 
     private void loadAnimation() {
 
@@ -290,119 +238,68 @@ public class SongSelectionScreen implements Disposable {
         generator.dispose();
     }
 
-    private void selectReadyYes() {
-        if (!readyYesSelected) {
-            soundEffectManager.playReadyMove();
-        }
+    @Override
+    public boolean hasSongs() {
+        return !songEntries.isEmpty();
+    }
+
+    @Override
+    public void selectReadyYes() {
         readyYesSelected = true;
     }
 
-    private void selectReadyNo() {
-        if (readyYesSelected) {
-            soundEffectManager.playReadyMove();
-        }
+    @Override
+    public void selectReadyNo() {
         readyYesSelected = false;
     }
 
-    private void confirmReadySelection() {
-        soundEffectManager.playMenuMove();
-
-        if (readyYesSelected) {
-            // Menghentikan song preview
-            previewManager.stopPreview();
-
-            // Memulai arcade transition
-            if (onYesConfirmed != null) {
-                onYesConfirmed.run();
-            }
-        } else {
-            // Kembali ke difficulty sebelumnya
-            readyScreen = false;
-            songConfirmed = false;
-            difficultyExpanded = true;
-        }
+    @Override
+    public boolean isReadyYesSelected() {
+        return readyYesSelected;
     }
 
-    private void closeDifficultyWithSfx() {
-        soundEffectManager.playMenuMove();
-        closeDifficulty();
-    }
-
-    private void selectPreviousDifficulty() {
-        if (songEntries.isEmpty()) return;
-        soundEffectManager.playMenuMove();
-        int count = songEntries.get(selectedIndex).getCharts().size();
-        selectedDifficulty = (selectedDifficulty - 1 + count) % count;
-        songConfirmed = false;
-    }
-
-    private void selectNextDifficulty() {
-        if (songEntries.isEmpty()) return;
-        soundEffectManager.playMenuMove();
-        int count = songEntries.get(selectedIndex).getCharts().size();
-        selectedDifficulty = (selectedDifficulty + 1) % count;
-        songConfirmed = false;
-    }
-
-    private void confirmDifficulty() {
-        if (songEntries.isEmpty() || songConfirmed) {
-            return;
-        }
-        soundEffectManager.playMenuConfirm();
-        songConfirmed = true;
-
-        // Membuka Ready Screen
-        readyScreen = true;
+    @Override
+    public void resetReadySelection() {
         readyYesSelected = true;
         yesScale = 1.25f;
         noScale = 1f;
     }
 
-    private void selectPreviousSong() {
+    @Override
+    public void resetDifficultySelection() {
+        selectedDifficulty = 0;
+    }
+
+    @Override
+    public void selectPreviousDifficulty() {
         if (songEntries.isEmpty()) return;
-        soundEffectManager.playMenuMove();
+        int count = songEntries.get(selectedIndex).getCharts().size();
+        selectedDifficulty = (selectedDifficulty - 1 + count) % count;
+    }
+
+    @Override
+    public void selectNextDifficulty() {
+        if (songEntries.isEmpty()) return;
+        int count = songEntries.get(selectedIndex).getCharts().size();
+        selectedDifficulty = (selectedDifficulty + 1) % count;
+    }
+
+    @Override
+    public void selectPreviousSong() {
+        if (songEntries.isEmpty()) return;
         selectedIndex = (selectedIndex - 1 + songEntries.size()) % songEntries.size();
     }
 
-    private void selectNextSong() {
+    @Override
+    public void selectNextSong() {
         if (songEntries.isEmpty()) return;
-        soundEffectManager.playMenuMove();
         selectedIndex = (selectedIndex + 1) % songEntries.size();
     }
 
-    private void openDifficulty() {
-        if (songEntries.isEmpty()) return;
-        soundEffectManager.playLevelOpen();
-        difficultyExpanded = true;
-        selectedDifficulty = 0;
-        songConfirmed = false;
-    }
-
-    private void backToRegistration() {
+    @Override
+    public void stopPreview() {
         previewManager.stopPreview();
         lastPreviewIndex = -1;
-
-        backRequested = true;
-
-        if (onBackToRegistration != null) {
-            onBackToRegistration.run();
-        }
-    }
-
-    private void handleInput() {
-        CommandBindings activeBindings;
-        if (readyScreen) {
-            activeBindings = readyBindings;
-        } else if (difficultyExpanded) {
-            activeBindings = difficultyBindings;
-        } else {
-            activeBindings = songListBindings;
-        }
-
-        Command command = activeBindings.pollFirst(KeySource.GDX);
-        if (command != null) {
-            command.execute();
-        }
     }
 
     private void updatePreview() {
@@ -421,27 +318,6 @@ public class SongSelectionScreen implements Disposable {
         }
     }
 
-    private void updateBackgroundMusic() {
-
-        if (readyScreen) {
-
-            // Mematikan BGM selama berada di YES/NO
-            backgroundMusicManager.setVolume(0f);
-
-            if (backgroundMusicManager.isPlaying()) {
-                backgroundMusicManager.stop();
-            }
-
-        } else {
-
-            // Volume BGM selama pemilihan lagu dan difficulty
-            backgroundMusicManager.setVolume(0.25f);
-
-            // Memastikan BGM tetap dimainkan
-            backgroundMusicManager.play();
-        }
-    }
-
     private void updateMarquee(float delta) {
 
         // Reset animasi ketika lagu berubah
@@ -455,12 +331,9 @@ public class SongSelectionScreen implements Disposable {
         marqueeTime += delta;
     }
 
-    private void update(float delta) {
-
+    @Override
+    public void updateCommon(float delta) {
         animationTime += delta;
-
-        // Mengatur BGM berdasarkan kondisi menu
-        updateBackgroundMusic();
 
         // Memperbarui audio preview
         previewManager.update(delta);
@@ -468,31 +341,9 @@ public class SongSelectionScreen implements Disposable {
 
         updateMarquee(delta);
 
-        // Animasi popup pilihan Ready Screen
-        if (readyScreen) {
-
-            float yesTarget = readyYesSelected ? 1.25f : 1f;
-            float noTarget = readyYesSelected ? 1f : 1.25f;
-
-            yesScale = MathUtils.lerp(
-                yesScale,
-                yesTarget,
-                Math.min(delta * 12f, 1f)
-            );
-
-            noScale = MathUtils.lerp(
-                noScale,
-                noTarget,
-                Math.min(delta * 12f, 1f)
-            );
-        }
-
         // Animasi popup lagu terpilih
         for (int i = 0; i < songEntries.size(); i++) {
-
-            float targetScale =
-                (i == selectedIndex) ? 1.25f : 1f;
-
+            float targetScale = (i == selectedIndex) ? 1.25f : 1f;
             songScales[i] = MathUtils.lerp(
                 songScales[i],
                 targetScale,
@@ -501,34 +352,31 @@ public class SongSelectionScreen implements Disposable {
         }
     }
 
-    public void render(SpriteBatch batch, float delta) {
+    @Override
+    public void updateReadyScales(float delta) {
+        float yesTarget = readyYesSelected ? 1.25f : 1f;
+        float noTarget = readyYesSelected ? 1f : 1.25f;
 
-        // Mencegah input ganda dari Start Screen
-        if (skipInput) {
-            skipInput = false;
-        } else {
-            handleInput();
-        }
+        yesScale = MathUtils.lerp(
+            yesScale,
+            yesTarget,
+            Math.min(delta * 12f, 1f)
+        );
 
-        // Menghentikan proses render Song Selection
-        // jika pengguna kembali ke Player Registration
-        if (backRequested) {
-            backRequested = false;
-            return;
-        }
-
-        update(delta);
-
-        renderBackground(batch);
-
-        if (readyScreen) {
-            renderReadyScreen(batch);
-        } else {
-            renderSongList(batch);
-        }
+        noScale = MathUtils.lerp(
+            noScale,
+            noTarget,
+            Math.min(delta * 12f, 1f)
+        );
     }
 
-    private void renderBackground(SpriteBatch batch) {
+    @Override
+    public void advanceBackground(float delta) {
+        animationTime += delta;
+    }
+
+    @Override
+    public void renderBackground(SpriteBatch batch) {
 
         TextureRegion currentFrame =
             selectionAnimation.getKeyFrame(animationTime);
@@ -543,11 +391,12 @@ public class SongSelectionScreen implements Disposable {
     }
 
     public void renderRegistrationBackground(SpriteBatch batch, float delta) {
-        animationTime += delta;
+        advanceBackground(delta);
         renderBackground(batch);
     }
 
-    private void renderReadyScreen(SpriteBatch batch) {
+    @Override
+    public void renderReadyScreen(SpriteBatch batch) {
 
         float centerX = 235f;
 
@@ -618,7 +467,8 @@ public class SongSelectionScreen implements Disposable {
         );
     }
 
-    private void renderSongList(SpriteBatch batch) {
+    @Override
+    public void renderSongList(SpriteBatch batch, boolean showDifficulties) {
 
         // Heading
         drawGlitchText(
@@ -676,10 +526,10 @@ public class SongSelectionScreen implements Disposable {
                 );
 
                 // Jarak antarjudul lagu
-                currentY -= difficultyExpanded ? 20f : 30f;
+                currentY -= showDifficulties ? 20f : 30f;
 
                 // Menampilkan difficulty di bawah lagu terpilih
-                if (isSelected && difficultyExpanded) {
+                if (isSelected && showDifficulties) {
                     int diffCount = entry.getCharts().size();
                     for (int j = 0; j < diffCount; j++) {
 
@@ -736,7 +586,7 @@ public class SongSelectionScreen implements Disposable {
 
         drawRightText(
             batch,
-            difficultyExpanded
+            showDifficulties
                 ? "A/LEFT : CLOSE"
                 : "A/LEFT : BACK",
             314f,
@@ -746,7 +596,7 @@ public class SongSelectionScreen implements Disposable {
 
         drawRightText(
             batch,
-            difficultyExpanded
+            showDifficulties
                 ? "D/RIGHT : CONFIRM"
                 : "D/RIGHT : OPEN",
             303f,
@@ -1046,11 +896,6 @@ public class SongSelectionScreen implements Disposable {
         pixelFont.setColor(Color.WHITE);
     }
 
-    // Mengecek apakah difficulty sedang terbuka
-    public boolean isDifficultyExpanded() {
-        return difficultyExpanded;
-    }
-
     public Chart getSelectedChart() {
         if (songEntries.isEmpty()) {
             return null;
@@ -1070,32 +915,18 @@ public class SongSelectionScreen implements Disposable {
         return songEntries.isEmpty() ? null : songEntries.get(selectedIndex).getDifficultyLabel(selectedDifficulty);
     }
 
-    // Menutup difficulty tanpa mengganti lagu
-    public void closeDifficulty() {
-
-        difficultyExpanded = false;
-        selectedDifficulty = 0;
-        songConfirmed = false;
-    }
-
     // Reset seluruh status pemilihan lagu
+    @Override
     public void resetSelection() {
 
         // Menghentikan audio dan mereset index preview
-        previewManager.stopPreview();
-        lastPreviewIndex = -1;
+        stopPreview();
 
         // Kembali ke lagu pertama
         selectedIndex = 0;
 
         // Kembali ke difficulty pertama
         selectedDifficulty = 0;
-
-        // Menyembunyikan daftar difficulty
-        difficultyExpanded = false;
-
-        // Reset status konfirmasi
-        songConfirmed = false;
 
         // Reset animasi background dan glitch
         animationTime = 0f;
@@ -1105,15 +936,8 @@ public class SongSelectionScreen implements Disposable {
             songScales[i] = (i == 0) ? 1.25f : 1f;
         }
 
-        skipInput = true;
-
         // Reset Ready Screen
-        readyScreen = false;
-        readyYesSelected = true;
-
-        // Reset animasi pilihan
-        yesScale = 1.25f;
-        noScale = 1f;
+        resetReadySelection();
 
         marqueeTime = 0f;
         lastMarqueeIndex = -1;

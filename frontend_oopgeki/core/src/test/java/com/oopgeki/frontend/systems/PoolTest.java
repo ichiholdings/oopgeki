@@ -1,7 +1,7 @@
 package com.oopgeki.frontend.systems;
 
-import com.oopgeki.frontend.Notes;
-import com.oopgeki.frontend.Obstacle;
+import com.oopgeki.frontend.objects.Notes;
+import com.oopgeki.frontend.objects.Obstacle;
 import com.oopgeki.frontend.chart.Lane;
 import org.junit.jupiter.api.Test;
 

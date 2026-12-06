@@ -1,6 +1,6 @@
 package com.oopgeki.frontend.observers;
 
-import com.oopgeki.frontend.ScoreService;
+import com.oopgeki.frontend.systems.ScoreService;
 
 /**
  * Observer that maintains HUD state (score, HP, combo, judgment feedback, and

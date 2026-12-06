@@ -1,6 +1,6 @@
 package com.oopgeki.frontend.observers;
 
-import com.oopgeki.frontend.ScoreService;
+import com.oopgeki.frontend.systems.ScoreService;
 
 /**
  * Observer interface for gameplay state changes including score, HP,

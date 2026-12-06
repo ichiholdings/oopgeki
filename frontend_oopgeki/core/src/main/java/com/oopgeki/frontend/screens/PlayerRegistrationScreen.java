@@ -13,7 +13,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.utils.Disposable;
 
-public class PlayerRegistrationScreen implements Disposable {
+public class PlayerRegistrationScreen implements Disposable, PlayerRegistrationActions {
 
     private static final int MAX_USERNAME_LENGTH = 12;
 
@@ -176,6 +176,11 @@ public class PlayerRegistrationScreen implements Disposable {
         );
 
         pixelFont.getData().setScale(1f);
+    }
+
+    @Override
+    public void clearError() {
+        showError = false;
     }
 
     @Override

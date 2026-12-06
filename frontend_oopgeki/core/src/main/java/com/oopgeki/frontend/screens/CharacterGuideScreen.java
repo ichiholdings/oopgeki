@@ -12,7 +12,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.utils.Disposable;
 
-public class CharacterGuideScreen implements Disposable {
+public class CharacterGuideScreen implements Disposable, CharacterGuideActions {
 
     private Texture character;
     private Texture pixel;
@@ -87,11 +87,13 @@ public class CharacterGuideScreen implements Disposable {
         onContinue = callback;
     }
 
+    @Override
     public void reset() {
         currentPage = 0;
         animationTime = 0f;
     }
 
+    @Override
     public void update(float delta) {
 
         animationTime += delta;
@@ -114,6 +116,7 @@ public class CharacterGuideScreen implements Disposable {
         }
     }
 
+    @Override
     public void render(SpriteBatch batch) {
 
         float panelY = 28f;
