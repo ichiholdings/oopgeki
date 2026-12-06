@@ -4,9 +4,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.oopgeki.frontend.screens.PlayerRegistrationActions;
 import com.oopgeki.frontend.screens.SongMenuActions;
 
-/**
- * Player username registration state rendered on the arcade cabinet screen.
- */
 public class PlayerRegistrationState implements ArcadeState {
 
     private final ArcadeContext context;
@@ -14,12 +11,7 @@ public class PlayerRegistrationState implements ArcadeState {
     private final PlayerRegistrationActions registration;
     private final SongMenuActions songMenu;
 
-    public PlayerRegistrationState(
-        ArcadeContext context,
-        ArcadeAudio audio,
-        PlayerRegistrationActions registration,
-        SongMenuActions songMenu
-    ) {
+    public PlayerRegistrationState(ArcadeContext context, ArcadeAudio audio, PlayerRegistrationActions registration, SongMenuActions songMenu) {
         this.context = context;
         this.audio = audio;
         this.registration = registration;

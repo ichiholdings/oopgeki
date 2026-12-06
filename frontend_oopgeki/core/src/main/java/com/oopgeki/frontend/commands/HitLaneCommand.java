@@ -1,8 +1,5 @@
 package com.oopgeki.frontend.commands;
 
-/**
- * Triggers note hit judgment for a single lane.
- */
 public class HitLaneCommand implements Command {
     private final LaneJudge judge;
     private final int laneIndex;

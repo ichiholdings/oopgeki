@@ -24,8 +24,7 @@ public class Pool {
         this.activeBullets = new ArrayList<>();
     }
 
-    public Notes spawnNotes(int score, Lane lane, float hitTimeSeconds, float x, float y,
-                            float width, float height, float speed) {
+    public Notes spawnNotes(int score, Lane lane, float hitTimeSeconds, float x, float y, float width, float height, float speed) {
         Notes notes;
         if (!notesPool.isEmpty()) {
             notes = notesPool.poll();
@@ -37,8 +36,7 @@ public class Pool {
         return notes;
     }
 
-    public Obstacle spawnBullet(String name, float x, float y, float width, float height,
-                                float speed, int damage) {
+    public Obstacle spawnBullet(String name, float x, float y, float width, float height, float speed, int damage) {
         Obstacle bullet;
         if (!bulletPool.isEmpty()) {
             bullet = bulletPool.poll();

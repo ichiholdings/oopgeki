@@ -7,19 +7,10 @@ import com.badlogic.gdx.utils.Disposable;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Manages gameplay chart music playback and exposes the hardware audio
- * position used to synchronize note/bullet timing.
- */
 public class ChartMusicManager implements Disposable {
     private final Map<String, Music> musicCache = new HashMap<>();
     private Music currentMusic;
 
-    /**
-     * Loads (if not already cached) and plays the chart audio file from the start.
-     *
-     * @return {@code true} if audio playback started, {@code false} if the file is missing or unavailable
-     */
     public boolean play(String audioPath, float volume, boolean looping) {
         stop();
 

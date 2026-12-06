@@ -2,10 +2,6 @@ package com.oopgeki.frontend.screens;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
-/**
- * Song catalog, preview playback, and arcade menu rendering actions shared across
- * song selection, difficulty selection, and ready states.
- */
 public interface SongMenuActions {
     boolean hasSongs();
 

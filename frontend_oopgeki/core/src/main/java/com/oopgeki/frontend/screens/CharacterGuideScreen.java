@@ -52,13 +52,9 @@ public class CharacterGuideScreen implements Disposable, CharacterGuideActions {
 
         this.soundEffectManager = soundEffectManager;
 
-        character = new Texture(
-            Gdx.files.internal("characters/character.png")
-        );
+        character = new Texture(Gdx.files.internal("characters/character.png"));
 
-        Pixmap pixmap = new Pixmap(
-            1, 1, Pixmap.Format.RGBA8888
-        );
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
 
         pixmap.setColor(Color.WHITE);
         pixmap.fill();
@@ -67,9 +63,7 @@ public class CharacterGuideScreen implements Disposable, CharacterGuideActions {
         pixmap.dispose();
 
         FreeTypeFontGenerator generator =
-            new FreeTypeFontGenerator(
-                Gdx.files.internal("fonts/PressStart2P-Regular.ttf")
-            );
+            new FreeTypeFontGenerator(Gdx.files.internal("fonts/PressStart2P-Regular.ttf"));
 
         FreeTypeFontGenerator.FreeTypeFontParameter parameter =
             new FreeTypeFontGenerator.FreeTypeFontParameter();
@@ -133,96 +127,33 @@ public class CharacterGuideScreen implements Disposable, CharacterGuideActions {
             panelY + 18f + (float) Math.sin(animationTime * 5f) * 3f;
 
         // Frame karakter
-        drawRect(
-            batch,
-            characterX,
-            panelY,
-            characterWidth,
-            panelHeight,
-            Color.BLACK
-        );
+        drawRect(batch, characterX, panelY, characterWidth, panelHeight, Color.BLACK);
 
-        drawRect(
-            batch,
-            characterX + 3f,
-            panelY + 3f,
-            characterWidth - 6f,
-            panelHeight - 6f,
-            Color.WHITE
-        );
+        drawRect(batch, characterX + 3f, panelY + 3f, characterWidth - 6f, panelHeight - 6f, Color.WHITE);
 
-        drawRect(
-            batch,
-            characterX + 6f,
-            panelY + 6f,
-            characterWidth - 12f,
-            panelHeight - 12f,
-            Color.valueOf("25213A")
-        );
+        drawRect(batch, characterX + 6f, panelY + 6f, characterWidth - 12f, panelHeight - 12f, Color.valueOf("25213A"));
 
         // Karakter
-        batch.draw(
-            character,
-            characterX + 16f,
-            characterY,
-            72f,
-            72f
-        );
+        batch.draw(character, characterX + 16f, characterY, 72f, 72f);
 
         // Kotak dialog
-        drawRect(
-            batch,
-            dialogX,
-            panelY,
-            dialogWidth,
-            panelHeight,
-            Color.BLACK
-        );
+        drawRect(batch, dialogX, panelY, dialogWidth, panelHeight, Color.BLACK);
 
-        drawRect(
-            batch,
-            dialogX + 3f,
-            panelY + 3f,
-            dialogWidth - 6f,
-            panelHeight - 6f,
-            Color.WHITE
-        );
+        drawRect(batch, dialogX + 3f, panelY + 3f, dialogWidth - 6f, panelHeight - 6f, Color.WHITE);
 
-        drawRect(
-            batch,
-            dialogX + 6f,
-            panelY + 6f,
-            dialogWidth - 12f,
-            panelHeight - 12f,
-            Color.valueOf("25213A")
-        );
+        drawRect(batch, dialogX + 6f, panelY + 6f, dialogWidth - 12f, panelHeight - 12f, Color.valueOf("25213A"));
 
         // Judul dialog
         font.setColor(Color.YELLOW);
 
-        font.draw(
-            batch,
-            guidePages[currentPage][0],
-            dialogX + 17f,
-            panelY + 91f
-        );
+        font.draw(batch, guidePages[currentPage][0], dialogX + 17f, panelY + 91f);
 
         // Isi dialog
         font.setColor(Color.WHITE);
 
-        font.draw(
-            batch,
-            guidePages[currentPage][1],
-            dialogX + 17f,
-            panelY + 66f
-        );
+        font.draw(batch, guidePages[currentPage][1], dialogX + 17f, panelY + 66f);
 
-        font.draw(
-            batch,
-            guidePages[currentPage][2],
-            dialogX + 17f,
-            panelY + 48f
-        );
+        font.draw(batch, guidePages[currentPage][2], dialogX + 17f, panelY + 48f);
 
         // Petunjuk tombol
         font.setColor(Color.YELLOW);
@@ -232,24 +163,12 @@ public class CharacterGuideScreen implements Disposable, CharacterGuideActions {
                 ? "ENTER TO START"
                 : "ENTER TO CONTINUE";
 
-        font.draw(
-            batch,
-            prompt,
-            dialogX + 17f,
-            panelY + 23f
-        );
+        font.draw(batch, prompt, dialogX + 17f, panelY + 23f);
 
         batch.setColor(Color.WHITE);
     }
 
-    private void drawRect(
-        SpriteBatch batch,
-        float x,
-        float y,
-        float width,
-        float height,
-        Color color
-    ) {
+    private void drawRect(SpriteBatch batch, float x, float y, float width, float height, Color color) {
         batch.setColor(color);
         batch.draw(pixel, x, y, width, height);
         batch.setColor(Color.WHITE);

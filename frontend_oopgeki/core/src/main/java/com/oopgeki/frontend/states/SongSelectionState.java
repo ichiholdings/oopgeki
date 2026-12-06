@@ -5,25 +5,13 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.oopgeki.frontend.commands.KeySource;
 import com.oopgeki.frontend.screens.SongMenuActions;
 
-/**
- * Arcade state for browsing the song catalog.
- */
 public class SongSelectionState extends AbstractSongMenuState {
 
-    public SongSelectionState(
-        ArcadeContext context,
-        ArcadeAudio audio,
-        SongMenuActions songMenu
-    ) {
+    public SongSelectionState(ArcadeContext context, ArcadeAudio audio, SongMenuActions songMenu) {
         this(context, audio, songMenu, KeySource.GDX);
     }
 
-    SongSelectionState(
-        ArcadeContext context,
-        ArcadeAudio audio,
-        SongMenuActions songMenu,
-        KeySource keys
-    ) {
+    SongSelectionState(ArcadeContext context, ArcadeAudio audio, SongMenuActions songMenu, KeySource keys) {
         super(context, audio, songMenu, keys);
         bindings()
             .bind(this::selectPreviousSong, Input.Keys.W, Input.Keys.UP)

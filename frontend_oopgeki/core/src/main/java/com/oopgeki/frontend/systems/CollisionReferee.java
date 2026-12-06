@@ -6,20 +6,9 @@ import com.oopgeki.frontend.objects.Notes;
 import com.oopgeki.frontend.objects.Obstacle;
 import com.oopgeki.frontend.objects.Player;
 
-/**
- * Mediator that centralizes collision resolution and note-hit judgment
- * between Player, Pool entities, and ScoreService.
- */
 public class CollisionReferee {
 
-    /**
-     * Evaluates bullet-to-player collisions and missed notes for the current frame.
-     */
-    public void resolveCollisions(
-        Player player,
-        Pool pool,
-        ScoreService scoreService,
-        float songTime) {
+    public void resolveCollisions(Player player, Pool pool, ScoreService scoreService, float songTime) {
 
         if (player == null || pool == null || scoreService == null) {
             return;
@@ -52,17 +41,7 @@ public class CollisionReferee {
         }
     }
 
-    /**
-     * Judges the closest unscored note in the given lane using
-     * the pixel overlap between the note and player's hit zone.
-     *
-     * @return resulting HitJudgment, or null if no note qualifies.
-     */
-    public ScoreService.HitJudgment judgeLane(
-        int lane,
-        Rectangle hitZone,
-        Pool pool,
-        ScoreService scoreService) {
+    public ScoreService.HitJudgment judgeLane(int lane, Rectangle hitZone, Pool pool, ScoreService scoreService) {
 
         if (hitZone == null || pool == null || scoreService == null) {
             return null;
@@ -82,10 +61,7 @@ public class CollisionReferee {
                 continue;
             }
 
-            float overlap = scoreService.calculateOverlap(
-                note.getHitbox(),
-                hitZone
-            );
+            float overlap = scoreService.calculateOverlap(note.getHitbox(), hitZone);
 
             if (overlap >= ScoreService.OK_THRESHOLD && overlap > bestOverlap) {
                 best = note;

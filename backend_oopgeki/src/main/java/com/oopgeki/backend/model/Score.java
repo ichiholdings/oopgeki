@@ -39,7 +39,6 @@ public class Score {
         this.point = point;
     }
 
-    //getter setter
     public UUID getScoreId() {
         return scoreId;
     }

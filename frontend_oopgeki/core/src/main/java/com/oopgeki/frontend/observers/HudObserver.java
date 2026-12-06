@@ -2,10 +2,6 @@ package com.oopgeki.frontend.observers;
 
 import com.oopgeki.frontend.systems.ScoreService;
 
-/**
- * Observer that maintains HUD state (score, HP, combo, judgment feedback, and
- * end-of-run status) reactively from gameplay events.
- */
 public class HudObserver implements GameObserver {
     private static final float FEEDBACK_DURATION_SECONDS = 0.8f;
 

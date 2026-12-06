@@ -9,21 +9,13 @@ import com.oopgeki.frontend.systems.StageFacade;
 
 import java.util.function.Supplier;
 
-/**
- * Top-level {@link GameState} showing the pre-song character guide dialog
- * over the prepared stage before gameplay countdown begins.
- */
 public class CharacterGuideState implements GameState {
 
     private final StageFacade stageFacade;
     private final CharacterGuideActions characterGuide;
     private final Supplier<Chart> chartSupplier;
 
-    public CharacterGuideState(
-        StageFacade stageFacade,
-        CharacterGuideActions characterGuide,
-        Supplier<Chart> chartSupplier
-    ) {
+    public CharacterGuideState(StageFacade stageFacade, CharacterGuideActions characterGuide, Supplier<Chart> chartSupplier) {
         this.stageFacade = stageFacade;
         this.characterGuide = characterGuide;
         this.chartSupplier = chartSupplier;

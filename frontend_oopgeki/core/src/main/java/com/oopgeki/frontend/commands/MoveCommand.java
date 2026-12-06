@@ -4,9 +4,6 @@ import com.oopgeki.frontend.objects.Player;
 
 import java.util.function.Supplier;
 
-/**
- * Moves the active player horizontally for the current frame delta.
- */
 public class MoveCommand implements Command {
     private final Supplier<Player> playerSupplier;
     private float direction;

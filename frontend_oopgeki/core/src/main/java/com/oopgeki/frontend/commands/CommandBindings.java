@@ -4,9 +4,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Ordered key-to-command mapping for discrete (just-pressed) keyboard actions.
- */
 public class CommandBindings {
     private final Map<Integer, Command> bindings = new LinkedHashMap<>();
 
@@ -27,10 +24,6 @@ public class CommandBindings {
         return this;
     }
 
-    /**
-     * Appends all commands whose bound keys were just pressed, without duplicating
-     * the same command instance if multiple aliased keys are pressed together.
-     */
     public void pollAll(KeySource keys, List<Command> out) {
         if (keys == null || out == null) {
             return;
@@ -45,9 +38,6 @@ public class CommandBindings {
         }
     }
 
-    /**
-     * Returns the first command in registration order whose bound key was just pressed.
-     */
     public Command pollFirst(KeySource keys) {
         if (keys == null) {
             return null;

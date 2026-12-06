@@ -178,22 +178,11 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
 
     private void loadAnimation() {
 
-        selectionTexture = new Texture(
-            Gdx.files.internal(
-                "sprites/song_selection/selection_animation.png"
-            )
-        );
+        selectionTexture = new Texture(Gdx.files.internal("sprites/song_selection/selection_animation.png"));
 
-        selectionTexture.setFilter(
-            Texture.TextureFilter.Nearest,
-            Texture.TextureFilter.Nearest
-        );
+        selectionTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
-        TextureRegion[][] regions = TextureRegion.split(
-            selectionTexture,
-            FRAME_WIDTH,
-            FRAME_HEIGHT
-        );
+        TextureRegion[][] regions = TextureRegion.split(selectionTexture, FRAME_WIDTH, FRAME_HEIGHT);
 
         TextureRegion[] frames =
             new TextureRegion[FRAME_COUNT];
@@ -206,24 +195,15 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
             }
         }
 
-        selectionAnimation = new Animation<>(
-            FRAME_DURATION,
-            frames
-        );
+        selectionAnimation = new Animation<>(FRAME_DURATION, frames);
 
-        selectionAnimation.setPlayMode(
-            Animation.PlayMode.LOOP
-        );
+        selectionAnimation.setPlayMode(Animation.PlayMode.LOOP);
     }
 
     private void loadFont() {
 
         FreeTypeFontGenerator generator =
-            new FreeTypeFontGenerator(
-                Gdx.files.internal(
-                    "fonts/PressStart2P-Regular.ttf"
-                )
-            );
+            new FreeTypeFontGenerator(Gdx.files.internal("fonts/PressStart2P-Regular.ttf"));
 
         FreeTypeFontGenerator.FreeTypeFontParameter parameter =
             new FreeTypeFontGenerator.FreeTypeFontParameter();
@@ -310,9 +290,7 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
         // Memutar audio hanya ketika lagu berubah
         if (selectedIndex != lastPreviewIndex) {
 
-            previewManager.playPreview(
-                songEntries.get(selectedIndex).getPreviewPath()
-            );
+            previewManager.playPreview(songEntries.get(selectedIndex).getPreviewPath());
 
             lastPreviewIndex = selectedIndex;
         }
@@ -344,11 +322,7 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
         // Animasi popup lagu terpilih
         for (int i = 0; i < songEntries.size(); i++) {
             float targetScale = (i == selectedIndex) ? 1.25f : 1f;
-            songScales[i] = MathUtils.lerp(
-                songScales[i],
-                targetScale,
-                Math.min(delta * 12f, 1f)
-            );
+            songScales[i] = MathUtils.lerp(songScales[i], targetScale, Math.min(delta * 12f, 1f));
         }
     }
 
@@ -357,17 +331,9 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
         float yesTarget = readyYesSelected ? 1.25f : 1f;
         float noTarget = readyYesSelected ? 1f : 1.25f;
 
-        yesScale = MathUtils.lerp(
-            yesScale,
-            yesTarget,
-            Math.min(delta * 12f, 1f)
-        );
+        yesScale = MathUtils.lerp(yesScale, yesTarget, Math.min(delta * 12f, 1f));
 
-        noScale = MathUtils.lerp(
-            noScale,
-            noTarget,
-            Math.min(delta * 12f, 1f)
-        );
+        noScale = MathUtils.lerp(noScale, noTarget, Math.min(delta * 12f, 1f));
     }
 
     @Override
@@ -382,12 +348,7 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
             selectionAnimation.getKeyFrame(animationTime);
 
         // Menampilkan animasi dengan warna aslinya
-        batch.draw(
-            currentFrame,
-            0, 0,
-            FRAME_WIDTH,
-            FRAME_HEIGHT
-        );
+        batch.draw(currentFrame, 0, 0, FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     public void renderRegistrationBackground(SpriteBatch batch, float delta) {
@@ -401,96 +362,38 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
         float centerX = 235f;
 
         // Heading
-        drawCenteredText(
-            batch,
-            "ARE YOU READY?",
-            centerX,
-            480f,
-            1f,
-            textColor
-        );
+        drawCenteredText(batch, "ARE YOU READY?", centerX, 480f, 1f, textColor);
 
         // Judul lagu dengan word wrapping
         SongEntry selectedEntry = songEntries.get(selectedIndex);
-        drawWrappedTitle(
-            batch,
-            selectedEntry.getTitle(),
-            centerX,
-            445f
-        );
+        drawWrappedTitle(batch, selectedEntry.getTitle(), centerX, 445f);
 
         // Difficulty yang dipilih
-        drawCenteredText(
-            batch,
-            selectedEntry.getDifficultyLabel(selectedDifficulty),
-            centerX,
-            385f,
-            0.9f,
-            textColor
-        );
+        drawCenteredText(batch, selectedEntry.getDifficultyLabel(selectedDifficulty), centerX, 385f, 0.9f, textColor);
 
         // Pilihan YES
-        drawCenteredText(
-            batch,
-            readyYesSelected ? "> YES" : "YES",
-            175f,
-            360f,
-            yesScale,
-            readyYesSelected ? activeColor : inactiveColor
-        );
+        drawCenteredText(batch, readyYesSelected ? "> YES" : "YES", 175f, 360f, yesScale, readyYesSelected ? activeColor : inactiveColor);
 
         // Pilihan NO
-        drawCenteredText(
-            batch,
-            !readyYesSelected ? "> NO" : "NO",
-            295f,
-            360f,
-            noScale,
-            !readyYesSelected ? activeColor : inactiveColor
-        );
+        drawCenteredText(batch, !readyYesSelected ? "> NO" : "NO", 295f, 360f, noScale, !readyYesSelected ? activeColor : inactiveColor);
 
         // Petunjuk navigasi
-        drawRightText(
-            batch,
-            "A/D LEFT/RIGHT : SELECT",
-            314f,
-            0.5f,
-            textColor
-        );
+        drawRightText(batch, "A/D LEFT/RIGHT : SELECT", 314f, 0.5f, textColor);
 
-        drawRightText(
-            batch,
-            "ENTER/SPACE : CONFIRM",
-            303f,
-            0.5f,
-            textColor
-        );
+        drawRightText(batch, "ENTER/SPACE : CONFIRM", 303f, 0.5f, textColor);
     }
 
     @Override
     public void renderSongList(SpriteBatch batch, boolean showDifficulties) {
 
         // Heading
-        drawGlitchText(
-            batch,
-            "PICK YOUR SONG",
-            480f,
-            1f,
-            textColor
-        );
+        drawGlitchText(batch, "PICK YOUR SONG", 480f, 1f, textColor);
 
         // Posisi awal daftar lagu
         float currentY = 440f;
 
         if (songEntries.isEmpty()) {
-            drawCenteredText(
-                batch,
-                "NO CHARTS FOUND",
-                235f,
-                400f,
-                0.85f,
-                inactiveColor
-            );
+            drawCenteredText(batch, "NO CHARTS FOUND", 235f, 400f, 0.85f, inactiveColor);
         } else {
             int start = 0;
             if (songEntries.size() > MAX_VISIBLE_SONGS) {
@@ -506,24 +409,11 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
                 // Simbol pilihan tetap diam
                 if (isSelected) {
 
-                    drawGlitchText(
-                        batch,
-                        ">",
-                        currentY,
-                        songScales[i],
-                        activeColor
-                    );
+                    drawGlitchText(batch, ">", currentY, songScales[i], activeColor);
                 }
 
                 // Menampilkan judul dengan animasi marquee
-                renderMarqueeText(
-                    batch,
-                    entry.getTitle(),
-                    currentY,
-                    songScales[i],
-                    isSelected ? activeColor : inactiveColor,
-                    isSelected
-                );
+                renderMarqueeText(batch, entry.getTitle(), currentY, songScales[i], isSelected ? activeColor : inactiveColor, isSelected);
 
                 // Jarak antarjudul lagu
                 currentY -= showDifficulties ? 20f : 30f;
@@ -544,26 +434,14 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
                         // Difficulty terpilih
                         if (levelSelected) {
 
-                            drawGlitchText(
-                                batch,
-                                levelText,
-                                currentY,
-                                0.85f,
-                                activeColor
-                            );
+                            drawGlitchText(batch, levelText, currentY, 0.85f, activeColor);
 
                         }
 
                         // Difficulty tidak terpilih
                         else {
 
-                            drawLeftText(
-                                batch,
-                                levelText,
-                                currentY,
-                                0.7f,
-                                inactiveColor
-                            );
+                            drawLeftText(batch, levelText, currentY, 0.7f, inactiveColor);
                         }
 
                         // Jarak antar-difficulty
@@ -576,43 +454,14 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
             }
         }
 
-        drawRightText(
-            batch,
-            "W/S UP/DOWN : SELECT",
-            325f,
-            0.5f,
-            textColor
-        );
+        drawRightText(batch, "W/S UP/DOWN : SELECT", 325f, 0.5f, textColor);
 
-        drawRightText(
-            batch,
-            showDifficulties
-                ? "A/LEFT : CLOSE"
-                : "A/LEFT : BACK",
-            314f,
-            0.5f,
-            textColor
-        );
+        drawRightText(batch, showDifficulties ? "A/LEFT : CLOSE" : "A/LEFT : BACK", 314f, 0.5f, textColor);
 
-        drawRightText(
-            batch,
-            showDifficulties
-                ? "D/RIGHT : CONFIRM"
-                : "D/RIGHT : OPEN",
-            303f,
-            0.5f,
-            textColor
-        );
+        drawRightText(batch, showDifficulties ? "D/RIGHT : CONFIRM" : "D/RIGHT : OPEN", 303f, 0.5f, textColor);
     }
 
-    private void renderMarqueeText(
-        SpriteBatch batch,
-        String text,
-        float y,
-        float scale,
-        Color color,
-        boolean selected
-    ) {
+    private void renderMarqueeText(SpriteBatch batch, String text, float y, float scale, Color color, boolean selected) {
 
         float x = SCREEN_X + PADDING_LEFT + 25f;
 
@@ -624,10 +473,7 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
 
         float textWidth = textLayout.width;
 
-        float overflow = Math.max(
-            0f,
-            textWidth - MARQUEE_WIDTH
-        );
+        float overflow = Math.max(0f, textWidth - MARQUEE_WIDTH);
 
         float offset = 0f;
 
@@ -663,89 +509,51 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
                 float returnTime =
                     t - moveDuration - MARQUEE_END_DELAY;
 
-                offset = Math.max(
-                    0f,
-                    overflow
-                        - returnTime * MARQUEE_RETURN_SPEED
-                );
+                offset = Math.max(0f, overflow - returnTime * MARQUEE_RETURN_SPEED);
             }
         }
 
         // Menghitung batas area teks
-        Vector3 bottomLeft = new Vector3(
-            x,
-            y - 25f,
-            0f
-        ).prj(batch.getProjectionMatrix());
+        Vector3 bottomLeft = new Vector3(x, y - 25f, 0f).prj(batch.getProjectionMatrix());
 
-        Vector3 topRight = new Vector3(
-            x + MARQUEE_WIDTH,
-            y + 5f,
-            0f
-        ).prj(batch.getProjectionMatrix());
+        Vector3 topRight = new Vector3(x + MARQUEE_WIDTH, y + 5f, 0f).prj(batch.getProjectionMatrix());
 
         int width = Gdx.graphics.getBackBufferWidth();
         int height = Gdx.graphics.getBackBufferHeight();
 
-        int clipX = (int) (
-            (bottomLeft.x + 1f) * width / 2f
-        );
+        int clipX = (int) ((bottomLeft.x + 1f) * width / 2f);
 
-        int clipY = (int) (
-            (bottomLeft.y + 1f) * height / 2f
-        );
+        int clipY = (int) ((bottomLeft.y + 1f) * height / 2f);
 
-        int clipWidth = (int) (
-            (topRight.x - bottomLeft.x) * width / 2f
-        );
+        int clipWidth = (int) ((topRight.x - bottomLeft.x) * width / 2f);
 
-        int clipHeight = (int) (
-            (topRight.y - bottomLeft.y) * height / 2f
-        );
+        int clipHeight = (int) ((topRight.y - bottomLeft.y) * height / 2f);
 
         // Mengaktifkan batas render transparan
         batch.flush();
 
         Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
 
-        Gdx.gl.glScissor(
-            clipX,
-            clipY,
-            clipWidth,
-            clipHeight
-        );
+        Gdx.gl.glScissor(clipX, clipY, clipWidth, clipHeight);
 
         // RGB Glitch untuk lagu terpilih
         if (selected) {
 
-            float glitchOffset = (float) Math.sin(
-                animationTime * GLITCH_SPEED
-            ) * GLITCH_STRENGTH;
+            float glitchOffset = (float) Math.sin(animationTime * GLITCH_SPEED) * GLITCH_STRENGTH;
 
             pixelFont.setColor(glitchPink);
 
-            pixelFont.draw(
-                batch, text,
-                x - offset + glitchOffset, y
-            );
+            pixelFont.draw(batch, text, x - offset + glitchOffset, y);
 
             pixelFont.setColor(glitchBlue);
 
-            pixelFont.draw(
-                batch, text,
-                x - offset - glitchOffset, y
-            );
+            pixelFont.draw(batch, text, x - offset - glitchOffset, y);
         }
 
         // Render teks utama
         pixelFont.setColor(color);
 
-        pixelFont.draw(
-            batch,
-            text,
-            x - offset,
-            y
-        );
+        pixelFont.draw(batch, text, x - offset, y);
 
         batch.flush();
 
@@ -758,8 +566,7 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
     }
 
     // Menampilkan judul lagu dengan batas lebar teks
-    private void drawWrappedTitle(SpriteBatch batch, String text,
-                                  float centerX, float y) {
+    private void drawWrappedTitle(SpriteBatch batch, String text, float centerX, float y) {
 
         float maxWidth = 235f;
         float scale = 0.9f;
@@ -768,36 +575,17 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
         pixelFont.setColor(activeColor);
 
         // Membagi teks menjadi beberapa baris secara otomatis
-        textLayout.setText(
-            pixelFont,
-            text,
-            activeColor,
-            maxWidth,
-            Align.center,
-            true
-        );
+        textLayout.setText(pixelFont, text, activeColor, maxWidth, Align.center, true);
 
         // Menampilkan teks di tengah layar arcade
-        pixelFont.draw(
-            batch,
-            textLayout,
-            centerX - maxWidth / 2f,
-            y
-        );
+        pixelFont.draw(batch, textLayout, centerX - maxWidth / 2f, y);
 
         // Mengembalikan pengaturan font
         pixelFont.getData().setScale(1f);
         pixelFont.setColor(Color.WHITE);
     }
 
-    private void drawCenteredText(
-        SpriteBatch batch,
-        String text,
-        float centerX,
-        float y,
-        float scale,
-        Color color
-    ) {
+    private void drawCenteredText(SpriteBatch batch, String text, float centerX, float y, float scale, Color color) {
 
         pixelFont.getData().setScale(scale);
         pixelFont.setColor(color);
@@ -815,13 +603,7 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
         pixelFont.setColor(Color.WHITE);
     }
 
-    private void drawLeftText(
-        SpriteBatch batch,
-        String text,
-        float y,
-        float scale,
-        Color color
-    ) {
+    private void drawLeftText(SpriteBatch batch, String text, float y, float scale, Color color) {
 
         pixelFont.getData().setScale(scale);
         pixelFont.setColor(color);
@@ -835,13 +617,7 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
         pixelFont.setColor(Color.WHITE);
     }
 
-    private void drawRightText(
-        SpriteBatch batch,
-        String text,
-        float y,
-        float scale,
-        Color color
-    ) {
+    private void drawRightText(SpriteBatch batch, String text, float y, float scale, Color color) {
 
         pixelFont.getData().setScale(scale);
         pixelFont.setColor(color);
@@ -862,22 +638,14 @@ public class SongSelectionScreen implements Disposable, SongMenuActions {
         pixelFont.setColor(Color.WHITE);
     }
 
-    private void drawGlitchText(
-        SpriteBatch batch,
-        String text,
-        float y,
-        float scale,
-        Color color
-    ) {
+    private void drawGlitchText(SpriteBatch batch, String text, float y, float scale, Color color) {
 
         float x = SCREEN_X + PADDING_LEFT;
 
         pixelFont.getData().setScale(scale);
 
         // Pergeseran warna secara dinamis
-        float offset = (float) Math.sin(
-            animationTime * GLITCH_SPEED
-        ) * GLITCH_STRENGTH;
+        float offset = (float) Math.sin(animationTime * GLITCH_SPEED) * GLITCH_STRENGTH;
 
         // Layer merah muda
         pixelFont.setColor(glitchPink);

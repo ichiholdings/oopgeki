@@ -4,15 +4,8 @@ import com.oopgeki.frontend.systems.ScoreService;
 import com.oopgeki.frontend.audio.ChartMusicManager;
 import com.oopgeki.frontend.audio.SoundEffectManager;
 
-/**
- * Observer that plays sound effects and stops gameplay music in response to
- * gameplay events.
- */
 public class AudioObserver implements GameObserver {
 
-    /**
-     * Abstraction over audio playback so {@link AudioObserver} stays testable headless.
-     */
     public interface AudioActions {
         void playHitSfx();
         void playDamageSfx();

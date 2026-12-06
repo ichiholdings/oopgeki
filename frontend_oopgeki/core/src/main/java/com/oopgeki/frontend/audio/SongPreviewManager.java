@@ -37,17 +37,12 @@ public class SongPreviewManager implements Disposable {
 
         // Memastikan file audio tersedia
         if (!Gdx.files.internal(filePath).exists()) {
-            Gdx.app.log(
-                "Song Preview",
-                "File not found: " + filePath
-            );
+            Gdx.app.log("Song Preview", "File not found: " + filePath);
             return;
         }
 
         // Memuat audio baru
-        currentPreview = Gdx.audio.newMusic(
-            Gdx.files.internal(filePath)
-        );
+        currentPreview = Gdx.audio.newMusic(Gdx.files.internal(filePath));
 
         currentPath = filePath;
         previewTime = 0f;

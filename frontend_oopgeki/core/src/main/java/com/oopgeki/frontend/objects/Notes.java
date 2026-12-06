@@ -35,8 +35,7 @@ public class Notes extends GameObject {
         ensureWhitePixel();
     }
 
-    public Notes(int score, Lane lane, float hitTimeSeconds, float x, float y,
-                 float width, float height, float speed) {
+    public Notes(int score, Lane lane, float hitTimeSeconds, float x, float y, float width, float height, float speed) {
         ensureWhitePixel();
         init(score, lane, hitTimeSeconds, x, y, width, height, speed);
     }
@@ -52,8 +51,7 @@ public class Notes extends GameObject {
         }
     }
 
-    public void init(int score, Lane lane, float hitTimeSeconds, float x, float y,
-                     float width, float height, float speed) {
+    public void init(int score, Lane lane, float hitTimeSeconds, float x, float y, float width, float height, float speed) {
         this.score = score;
         this.lane = lane;
         this.hitTimeSeconds = hitTimeSeconds;
@@ -94,10 +92,7 @@ public class Notes extends GameObject {
             // Fade animation after scoring
             fadeTimer += delta;
 
-            alpha = Math.max(
-                0f,
-                1f - (fadeTimer / fadeDuration)
-            );
+            alpha = Math.max(0f, 1f - (fadeTimer / fadeDuration));
         }
     }
 

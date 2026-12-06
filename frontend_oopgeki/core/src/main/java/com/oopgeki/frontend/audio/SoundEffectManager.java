@@ -17,21 +17,13 @@ public class SoundEffectManager implements Disposable {
 
     public SoundEffectManager() {
 
-        menuMove = Gdx.audio.newSound(
-            Gdx.files.internal("sfx/menu/menu_move.wav")
-        );
+        menuMove = Gdx.audio.newSound(Gdx.files.internal("sfx/menu/menu_move.wav"));
 
-        levelOpen = Gdx.audio.newSound(
-            Gdx.files.internal("sfx/menu/level_open.wav")
-        );
+        levelOpen = Gdx.audio.newSound(Gdx.files.internal("sfx/menu/level_open.wav"));
 
-        menuConfirm = Gdx.audio.newSound(
-            Gdx.files.internal("sfx/menu/menu_confirm.wav")
-        );
+        menuConfirm = Gdx.audio.newSound(Gdx.files.internal("sfx/menu/menu_confirm.wav"));
 
-        readyMove = Gdx.audio.newSound(
-            Gdx.files.internal("sfx/menu/ready_move.wav")
-        );
+        readyMove = Gdx.audio.newSound(Gdx.files.internal("sfx/menu/ready_move.wav"));
 
         itemPickup = (Gdx.files != null && Gdx.files.internal("sfx_items_pickup.wav").exists())
             ? Gdx.audio.newSound(Gdx.files.internal("sfx_items_pickup.wav"))

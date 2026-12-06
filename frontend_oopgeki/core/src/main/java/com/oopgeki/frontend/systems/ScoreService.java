@@ -8,10 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Centralized score manager and Observable subject.
- * Uses pixel-based collision overlap for note judgments.
- */
 public class ScoreService {
 
     // Note dimensions
@@ -80,10 +76,6 @@ public class ScoreService {
         observers.clear();
     }
 
-    /**
-     * Calculates the vertical pixel overlap between a note
-     * and the player's hit zone.
-     */
     public float calculateOverlap(Rectangle noteBounds, Rectangle hitZone) {
         if (noteBounds == null || hitZone == null) {
             return 0f;
@@ -104,9 +96,6 @@ public class ScoreService {
         return Math.max(0f, overlap);
     }
 
-    /**
-     * Determines the judgment based on pixel overlap.
-     */
     public HitJudgment judgePixelOverlap(float overlapPixels) {
 
         if (overlapPixels >= PERFECT_THRESHOLD) {
@@ -124,14 +113,7 @@ public class ScoreService {
         return null;
     }
 
-    /**
-     * Detects a note hit using rectangle collision.
-     *
-     * @return HitJudgment, or null if overlap is below 10 pixels.
-     */
-    public HitJudgment recordNoteHit(
-        Rectangle noteBounds,
-        Rectangle hitZone) {
+    public HitJudgment recordNoteHit(Rectangle noteBounds, Rectangle hitZone) {
 
         float overlap = calculateOverlap(noteBounds, hitZone);
 
@@ -159,14 +141,7 @@ public class ScoreService {
 
         notifyObservers(observer -> observer.onScoreChanged(score));
 
-        notifyObservers(observer ->
-            observer.onNoteJudged(
-                judgment,
-                points,
-                score,
-                combo
-            )
-        );
+        notifyObservers(observer -> observer.onNoteJudged(judgment, points, score, combo));
 
         return judgment;
     }
@@ -205,13 +180,7 @@ public class ScoreService {
 
         notifyObservers(observer -> observer.onScoreChanged(score));
 
-        notifyObservers(observer ->
-            observer.onObstacleHit(
-                OBSTACLE_PENALTY,
-                damage,
-                score
-            )
-        );
+        notifyObservers(observer -> observer.onObstacleHit(OBSTACLE_PENALTY, damage, score));
     }
 
     public void changeScore(long amount) {
@@ -239,8 +208,7 @@ public class ScoreService {
         missCount = 0;
         obstacleHitCount = 0;
 
-        notifyObservers(observer ->
-            observer.onScoreChanged(score));
+        notifyObservers(observer -> observer.onScoreChanged(score));
     }
 
     private void notifyObservers(Consumer<GameObserver> event) {

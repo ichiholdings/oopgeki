@@ -59,11 +59,7 @@ public class ArcadeTransition implements Disposable, ArcadeTransitionActions {
         loadSound();
 
         // Membuat texture hitam 1x1 pixel
-        Pixmap pixmap = new Pixmap(
-            1,
-            1,
-            Pixmap.Format.RGBA8888
-        );
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
 
         pixmap.setColor(Color.BLACK);
         pixmap.fill();
@@ -75,18 +71,10 @@ public class ArcadeTransition implements Disposable, ArcadeTransitionActions {
 
     private void loadWarningAnimation() {
 
-        warningTexture = new Texture(
-            Gdx.files.internal(
-                "sprites/arcade_transition/warning_transition.png"
-            )
-        );
+        warningTexture = new Texture(Gdx.files.internal("sprites/arcade_transition/warning_transition.png"));
 
         // Memisahkan spritesheet menjadi frame
-        TextureRegion[][] regions = TextureRegion.split(
-            warningTexture,
-            FRAME_WIDTH,
-            FRAME_HEIGHT
-        );
+        TextureRegion[][] regions = TextureRegion.split(warningTexture, FRAME_WIDTH, FRAME_HEIGHT);
 
         // Menyusun seluruh frame
         TextureRegion[] frames =
@@ -103,24 +91,15 @@ public class ArcadeTransition implements Disposable, ArcadeTransitionActions {
         }
 
         // Animasi 0,5 detik
-        warningAnimation = new Animation<>(
-            0.5f / TOTAL_FRAMES,
-            frames
-        );
+        warningAnimation = new Animation<>(0.5f / TOTAL_FRAMES, frames);
 
         // Animasi berjalan terus-menerus
-        warningAnimation.setPlayMode(
-            Animation.PlayMode.LOOP
-        );
+        warningAnimation.setPlayMode(Animation.PlayMode.LOOP);
     }
 
     private void loadSound() {
 
-        powerShortage = Gdx.audio.newSound(
-            Gdx.files.internal(
-                "sfx/transition/power_shortage.wav"
-            )
-        );
+        powerShortage = Gdx.audio.newSound(Gdx.files.internal("sfx/transition/power_shortage.wav"));
     }
 
     // Memulai transisi
@@ -166,26 +145,14 @@ public class ArcadeTransition implements Disposable, ArcadeTransitionActions {
             TextureRegion currentFrame =
                 warningAnimation.getKeyFrame(animationTime);
 
-            batch.draw(
-                currentFrame,
-                0,
-                0,
-                SCREEN_WIDTH,
-                SCREEN_HEIGHT
-            );
+            batch.draw(currentFrame, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
         }
 
         // Setelah transisi selesai
         else if (finished) {
 
-            batch.draw(
-                blackTexture,
-                0,
-                0,
-                SCREEN_WIDTH,
-                SCREEN_HEIGHT
-            );
+            batch.draw(blackTexture, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
         }
     }
 
@@ -206,10 +173,7 @@ public class ArcadeTransition implements Disposable, ArcadeTransitionActions {
             ) / 2f;
 
             // Intensitas blackout meningkat bertahap
-            float progress = Math.min(
-                1f,
-                flickerTime / (FLICKER_END - FLICKER_START)
-            );
+            float progress = Math.min(1f, flickerTime / (FLICKER_END - FLICKER_START));
 
             float intensity = 0.08f + (0.45f * wave);
 
@@ -218,16 +182,9 @@ public class ArcadeTransition implements Disposable, ArcadeTransitionActions {
             // Final fade menjadi hitam
             if (transitionTimer >= FLICKER_END) {
 
-                float fadeProgress = Math.min(
-                    1f,
-                    (transitionTimer - FLICKER_END)
-                        / (TRANSITION_DURATION - FLICKER_END)
-                );
+                float fadeProgress = Math.min(1f, (transitionTimer - FLICKER_END) / (TRANSITION_DURATION - FLICKER_END));
 
-                blackoutAlpha = Math.max(
-                    blackoutAlpha,
-                    fadeProgress
-                );
+                blackoutAlpha = Math.max(blackoutAlpha, fadeProgress);
             }
         }
 
@@ -239,20 +196,9 @@ public class ArcadeTransition implements Disposable, ArcadeTransitionActions {
         // Menggambar overlay ke seluruh game window
         if (blackoutAlpha > 0f) {
 
-            batch.setColor(
-                1f,
-                1f,
-                1f,
-                blackoutAlpha
-            );
+            batch.setColor(1f, 1f, 1f, blackoutAlpha);
 
-            batch.draw(
-                blackTexture,
-                0,
-                0,
-                SCREEN_WIDTH,
-                SCREEN_HEIGHT
-            );
+            batch.draw(blackTexture, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
             // Mengembalikan warna SpriteBatch
             batch.setColor(Color.WHITE);

@@ -5,25 +5,13 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.oopgeki.frontend.commands.KeySource;
 import com.oopgeki.frontend.screens.SongMenuActions;
 
-/**
- * Arcade state for the final "ARE YOU READY?" YES/NO confirmation prompt.
- */
 public class ReadyScreenState extends AbstractSongMenuState {
 
-    public ReadyScreenState(
-        ArcadeContext context,
-        ArcadeAudio audio,
-        SongMenuActions songMenu
-    ) {
+    public ReadyScreenState(ArcadeContext context, ArcadeAudio audio, SongMenuActions songMenu) {
         this(context, audio, songMenu, KeySource.GDX);
     }
 
-    ReadyScreenState(
-        ArcadeContext context,
-        ArcadeAudio audio,
-        SongMenuActions songMenu,
-        KeySource keys
-    ) {
+    ReadyScreenState(ArcadeContext context, ArcadeAudio audio, SongMenuActions songMenu, KeySource keys) {
         super(context, audio, songMenu, keys);
         bindings()
             .bind(this::selectYes, Input.Keys.A, Input.Keys.LEFT)

@@ -6,10 +6,6 @@ import com.oopgeki.frontend.commands.CommandBindings;
 import com.oopgeki.frontend.commands.KeySource;
 import com.oopgeki.frontend.screens.SongMenuActions;
 
-/**
- * Shared base for states rendered on top of the song-selection monitor
- * (song list, difficulty list, and ready confirmation).
- */
 abstract class AbstractSongMenuState implements ArcadeState {
 
     protected final ArcadeContext context;
@@ -18,12 +14,7 @@ abstract class AbstractSongMenuState implements ArcadeState {
     private final KeySource keys;
     private final CommandBindings bindings = new CommandBindings();
 
-    protected AbstractSongMenuState(
-        ArcadeContext context,
-        ArcadeAudio audio,
-        SongMenuActions songMenu,
-        KeySource keys
-    ) {
+    protected AbstractSongMenuState(ArcadeContext context, ArcadeAudio audio, SongMenuActions songMenu, KeySource keys) {
         this.context = context;
         this.audio = audio;
         this.songMenu = songMenu;

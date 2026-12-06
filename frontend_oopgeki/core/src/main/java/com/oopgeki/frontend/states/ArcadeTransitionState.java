@@ -3,10 +3,6 @@ package com.oopgeki.frontend.states;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.oopgeki.frontend.screens.ArcadeTransitionActions;
 
-/**
- * Arcade state driving the power-shortage warning animation and screen blackout
- * before transitioning into gameplay.
- */
 public class ArcadeTransitionState implements ArcadeState {
 
     private final ArcadeContext context;
@@ -14,11 +10,7 @@ public class ArcadeTransitionState implements ArcadeState {
     private final ArcadeTransitionActions transition;
     private boolean transitionNotified = false;
 
-    public ArcadeTransitionState(
-        ArcadeContext context,
-        ArcadeAudio audio,
-        ArcadeTransitionActions transition
-    ) {
+    public ArcadeTransitionState(ArcadeContext context, ArcadeAudio audio, ArcadeTransitionActions transition) {
         this.context = context;
         this.audio = audio;
         this.transition = transition;

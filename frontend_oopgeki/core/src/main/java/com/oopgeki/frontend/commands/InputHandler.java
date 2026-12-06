@@ -7,9 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-/**
- * Translates gameplay keyboard input into {@link Command} instances.
- */
 public class InputHandler {
     public static final int[] LANE_KEYS = {
         Input.Keys.D,
@@ -26,24 +23,11 @@ public class InputHandler {
     private final CommandBindings laneBindings = new CommandBindings();
     private final List<Command> activeCommands = new ArrayList<>();
 
-    public InputHandler(
-        Supplier<Player> playerSupplier,
-        LaneJudge laneJudge,
-        Command startCommand,
-        Command restartCommand,
-        Command menuCommand
-    ) {
+    public InputHandler(Supplier<Player> playerSupplier, LaneJudge laneJudge, Command startCommand, Command restartCommand, Command menuCommand) {
         this(KeySource.GDX, playerSupplier, laneJudge, startCommand, restartCommand, menuCommand);
     }
 
-    public InputHandler(
-        KeySource keys,
-        Supplier<Player> playerSupplier,
-        LaneJudge laneJudge,
-        Command startCommand,
-        Command restartCommand,
-        Command menuCommand
-    ) {
+    public InputHandler(KeySource keys, Supplier<Player> playerSupplier, LaneJudge laneJudge, Command startCommand, Command restartCommand, Command menuCommand) {
         this.keys = keys == null ? KeySource.GDX : keys;
         this.moveCommand = new MoveCommand(playerSupplier, 0f);
 
@@ -56,9 +40,6 @@ public class InputHandler {
         }
     }
 
-    /**
-     * Polls flow/state commands (menu exit, countdown start, level restart).
-     */
     public List<Command> pollControlCommands(boolean canStart, boolean canRestart) {
         activeCommands.clear();
         alwaysActiveBindings.pollAll(keys, activeCommands);
@@ -71,9 +52,6 @@ public class InputHandler {
         return activeCommands;
     }
 
-    /**
-     * Polls player movement commands during active play.
-     */
     public List<Command> pollMovementCommands(float delta) {
         activeCommands.clear();
 
@@ -93,9 +71,6 @@ public class InputHandler {
         return activeCommands;
     }
 
-    /**
-     * Polls note-lane hit commands during active play.
-     */
     public List<Command> pollLaneCommands() {
         activeCommands.clear();
         laneBindings.pollAll(keys, activeCommands);

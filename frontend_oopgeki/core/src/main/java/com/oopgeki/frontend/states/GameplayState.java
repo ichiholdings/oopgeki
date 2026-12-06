@@ -5,9 +5,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.oopgeki.frontend.systems.StageFacade;
 
-/**
- * Top-level {@link GameState} driving active chart gameplay through {@link StageFacade}.
- */
 public class GameplayState implements GameState {
 
     private final StageFacade stageFacade;

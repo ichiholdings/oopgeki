@@ -75,9 +75,6 @@ public class ScoreboardFacade {
     // Public Facade Methods
     // ====================================================
 
-    /**
-     * GET /api/health
-     */
     public void checkHealth(Consumer<Boolean> onResult) {
 
         if (onResult == null) return;
@@ -93,34 +90,14 @@ public class ScoreboardFacade {
         );
     }
 
-    /**
-     * POST /api/scores
-     */
-    public void submitScore(
-        String playerName,
-        long points,
-        Consumer<ScoreEntry> onSaved,
-        Consumer<String> onError
-    ) {
+    public void submitScore(String playerName, long points, Consumer<ScoreEntry> onSaved, Consumer<String> onError) {
         submitScore(playerName, null, points, onSaved, onError);
     }
 
-    /**
-     * POST /api/scores
-     */
-    public void submitScore(
-        String playerName,
-        String levelName,
-        long points,
-        Consumer<ScoreEntry> onSaved,
-        Consumer<String> onError
-    ) {
+    public void submitScore(String playerName, String levelName, long points, Consumer<ScoreEntry> onSaved, Consumer<String> onError) {
 
         // Clamp score to Integer range
-        int point = (int) Math.max(
-            0L,
-            Math.min((long) Integer.MAX_VALUE, points)
-        );
+        int point = (int) Math.max(0L, Math.min((long) Integer.MAX_VALUE, points));
 
         String safeName =
             (playerName == null || playerName.isBlank())
@@ -157,9 +134,7 @@ public class ScoreboardFacade {
                     }
                 } else {
                     if (onError != null) {
-                        onError.accept(
-                            "Submit failed (HTTP " + status + ")"
-                        );
+                        onError.accept("Submit failed (HTTP " + status + ")");
                     }
                 }
             },
@@ -168,20 +143,11 @@ public class ScoreboardFacade {
         );
     }
 
-    /**
-     * GET /api/scores/leaderboard?limit=10
-     */
-    public void fetchLeaderboard(
-        int limit,
-        Consumer<List<ScoreEntry>> onLoaded,
-        Consumer<String> onError
-    ) {
+    public void fetchLeaderboard(int limit, Consumer<List<ScoreEntry>> onLoaded, Consumer<String> onError) {
 
         if (limit < 1 || limit > 100) {
             if (onError != null) {
-                onRenderThread(() ->
-                    onError.accept("Invalid leaderboard limit")
-                );
+                onRenderThread(() -> onError.accept("Invalid leaderboard limit"));
             }
             return;
         }
@@ -194,11 +160,7 @@ public class ScoreboardFacade {
                 if (status == 200) {
 
                     Array<ScoreEntry> entries =
-                        json.fromJson(
-                            Array.class,
-                            ScoreEntry.class,
-                            body
-                        );
+                        json.fromJson(Array.class, ScoreEntry.class, body);
 
                     List<ScoreEntry> result = new ArrayList<>();
 
@@ -214,9 +176,7 @@ public class ScoreboardFacade {
 
                 } else {
                     if (onError != null) {
-                        onError.accept(
-                            "Leaderboard failed (HTTP " + status + ")"
-                        );
+                        onError.accept("Leaderboard failed (HTTP " + status + ")");
                     }
                 }
             },
@@ -242,17 +202,11 @@ public class ScoreboardFacade {
             .build();
     }
 
-    private void send(
-        Net.HttpRequest request,
-        ResponseHandler onResponse,
-        Consumer<String> onError
-    ) {
+    private void send(Net.HttpRequest request, ResponseHandler onResponse, Consumer<String> onError) {
 
         if (Gdx.net == null) {
             if (onError != null) {
-                onRenderThread(() ->
-                    onError.accept("Scoreboard offline")
-                );
+                onRenderThread(() -> onError.accept("Scoreboard offline"));
             }
             return;
         }
@@ -274,10 +228,7 @@ public class ScoreboardFacade {
                             onResponse.handle(status, body);
                         } catch (RuntimeException e) {
                             if (onError != null) {
-                                onError.accept(
-                                    "Unreadable reply from backend: "
-                                        + e.getMessage()
-                                );
+                                onError.accept("Unreadable reply from backend: " + e.getMessage());
                             }
                         }
                     });
@@ -285,24 +236,17 @@ public class ScoreboardFacade {
 
                 @Override
                 public void failed(Throwable t) {
-                    System.err.println(
-                        "[ScoreboardFacade] Backend unreachable: "
-                            + (t == null ? "Unknown error" : t.getMessage())
-                    );
+                    System.err.println("[ScoreboardFacade] Backend unreachable: " + (t == null ? "Unknown error" : t.getMessage()));
 
                     if (onError != null) {
-                        onRenderThread(() ->
-                            onError.accept("Scoreboard offline")
-                        );
+                        onRenderThread(() -> onError.accept("Scoreboard offline"));
                     }
                 }
 
                 @Override
                 public void cancelled() {
                     if (onError != null) {
-                        onRenderThread(() ->
-                            onError.accept("Request cancelled")
-                        );
+                        onRenderThread(() -> onError.accept("Request cancelled"));
                     }
                 }
             }

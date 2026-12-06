@@ -14,10 +14,6 @@ import com.badlogic.gdx.utils.Disposable;
 import com.oopgeki.frontend.commands.Command;
 import com.oopgeki.frontend.commands.KeySource;
 
-/**
- * Initial arcade attract/title state displaying the animated cabinet screen
- * and blinking "PRESS ANY KEY TO START" prompt.
- */
 public class StartMenuState implements ArcadeState, Disposable {
 
     public interface Renderer extends Disposable {
@@ -42,12 +38,7 @@ public class StartMenuState implements ArcadeState, Disposable {
         this(context, audio, KeySource.GDX, new LibGdxRenderer());
     }
 
-    StartMenuState(
-        ArcadeContext context,
-        ArcadeAudio audio,
-        KeySource keys,
-        Renderer renderer
-    ) {
+    StartMenuState(ArcadeContext context, ArcadeAudio audio, KeySource keys, Renderer renderer) {
         this.context = context;
         this.audio = audio;
         this.keys = keys == null ? KeySource.GDX : keys;
@@ -109,15 +100,9 @@ public class StartMenuState implements ArcadeState, Disposable {
         private final GlyphLayout textLayout = new GlyphLayout();
 
         private LibGdxRenderer() {
-            arcadeAnimationTexture = new Texture(
-                Gdx.files.internal("sprites/start_screen/arcade_animation.png")
-            );
+            arcadeAnimationTexture = new Texture(Gdx.files.internal("sprites/start_screen/arcade_animation.png"));
 
-            TextureRegion[][] regions = TextureRegion.split(
-                arcadeAnimationTexture,
-                SCREEN_WIDTH,
-                SCREEN_HEIGHT
-            );
+            TextureRegion[][] regions = TextureRegion.split(arcadeAnimationTexture, SCREEN_WIDTH, SCREEN_HEIGHT);
             TextureRegion[] frames = new TextureRegion[91];
             int index = 0;
             for (int row = 0; row < 7; row++) {
@@ -129,9 +114,7 @@ public class StartMenuState implements ArcadeState, Disposable {
             arcadeAnimation = new Animation<>(6.06f / 91f, frames);
             arcadeAnimation.setPlayMode(Animation.PlayMode.LOOP);
 
-            FreeTypeFontGenerator generator = new FreeTypeFontGenerator(
-                Gdx.files.internal("fonts/PressStart2P-Regular.ttf")
-            );
+            FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/PressStart2P-Regular.ttf"));
             FreeTypeFontGenerator.FreeTypeFontParameter parameter =
                 new FreeTypeFontGenerator.FreeTypeFontParameter();
             parameter.size = 8;

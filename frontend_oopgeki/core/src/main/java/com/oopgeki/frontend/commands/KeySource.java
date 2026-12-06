@@ -2,9 +2,6 @@ package com.oopgeki.frontend.commands;
 
 import com.badlogic.gdx.Gdx;
 
-/**
- * Abstracts keyboard state polling so input bindings can run headlessly in tests.
- */
 public interface KeySource {
     KeySource GDX = new KeySource() {
         @Override

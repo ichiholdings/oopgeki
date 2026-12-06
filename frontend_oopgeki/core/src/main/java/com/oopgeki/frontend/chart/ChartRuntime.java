@@ -2,14 +2,6 @@ package com.oopgeki.frontend.chart;
 
 import com.badlogic.gdx.utils.Array;
 
-/**
- * Converts chart hit times into gameplay spawn times and releases each event once.
- *
- * <p>The chart stores when an event must reach the hit line. Gameplay has to spawn
- * it earlier by the time it takes to travel there. Events are sorted by spawn time
- * rather than beat because bullets may have different speeds.</p>
- */
-
 public class ChartRuntime {
 
     public static final float END_TAIL_SECONDS = 0.75f;
@@ -33,8 +25,7 @@ public class ChartRuntime {
     private final Array<ScheduledSpawn> scheduledSpawns = new Array<>();
     private int nextSpawn = 0;
 
-    public ChartRuntime(Chart chart, float noteSpawnY, float hitLineY,
-                        float bulletSpawnY, float playerY) {
+    public ChartRuntime(Chart chart, float noteSpawnY, float hitLineY, float bulletSpawnY, float playerY) {
         this.chart = chart;
         this.noteSpawnY = noteSpawnY;
         this.hitLineY = hitLineY;
@@ -80,9 +71,6 @@ public class ChartRuntime {
         return chart.secondsOf(event.beat);
     }
 
-    /**
-     * Returns every event whose spawn time has been reached since the previous call.
-     */
     public Array<ChartEvent> advance(float songTimeSeconds) {
         Array<ChartEvent> due = new Array<>();
         while (nextSpawn < scheduledSpawns.size

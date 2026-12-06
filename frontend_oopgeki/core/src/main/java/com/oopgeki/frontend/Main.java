@@ -61,23 +61,13 @@ public class Main extends ApplicationAdapter {
         soundEffectManager = new SoundEffectManager();
         chartMusicManager = new ChartMusicManager();
 
-        stageFacade = new StageFacade(
-            scoreboard,
-            playerName,
-            soundEffectManager,
-            chartMusicManager,
-            () -> stateMachine.transitionTo(startScreen)
-        );
+        stageFacade = new StageFacade(scoreboard, playerName, soundEffectManager, chartMusicManager, () -> stateMachine.transitionTo(startScreen));
         loadChartLibrary();
 
         startScreen = new StartScreen(backgroundMusicManager, soundEffectManager, chartLibrary);
         characterGuideScreen = new CharacterGuideScreen(soundEffectManager);
 
-        characterGuideState = new CharacterGuideState(
-            stageFacade,
-            characterGuideScreen,
-            startScreen::getSelectedChart
-        );
+        characterGuideState = new CharacterGuideState(stageFacade, characterGuideScreen, startScreen::getSelectedChart);
         gameplayState = new GameplayState(stageFacade);
 
         startScreen.setOnPlayerRegistered(stageFacade::setPlayerName);

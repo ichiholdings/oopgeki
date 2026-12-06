@@ -25,10 +25,6 @@ import com.oopgeki.frontend.states.StateMachine;
 
 import java.util.function.Consumer;
 
-/**
- * Arcade cabinet host acting as both a top-level {@link GameState} and the
- * {@link ArcadeContext} managing transitions between menu {@link ArcadeState}s.
- */
 public class StartScreen implements GameState, ArcadeContext, Disposable {
 
     private static final int SCREEN_WIDTH = 480;
@@ -65,18 +61,11 @@ public class StartScreen implements GameState, ArcadeContext, Disposable {
     private Consumer<String> onPlayerRegistered;
     private Runnable onLevelEnter;
 
-    public StartScreen(
-        BackgroundMusicManager backgroundMusicManager,
-        SoundEffectManager soundEffectManager
-    ) {
+    public StartScreen(BackgroundMusicManager backgroundMusicManager, SoundEffectManager soundEffectManager) {
         this(backgroundMusicManager, soundEffectManager, ChartLibrary.discover());
     }
 
-    public StartScreen(
-        BackgroundMusicManager backgroundMusicManager,
-        SoundEffectManager soundEffectManager,
-        ChartLibrary chartLibrary
-    ) {
+    public StartScreen(BackgroundMusicManager backgroundMusicManager, SoundEffectManager soundEffectManager, ChartLibrary chartLibrary) {
         this.audio = ArcadeAudio.fromManagers(backgroundMusicManager, soundEffectManager);
 
         loadTextures();
@@ -86,9 +75,7 @@ public class StartScreen implements GameState, ArcadeContext, Disposable {
         songSelectionScreen = new SongSelectionScreen(chartLibrary);
 
         startMenuState = new StartMenuState(this, audio);
-        playerRegistrationState = new PlayerRegistrationState(
-            this, audio, playerRegistrationScreen, songSelectionScreen
-        );
+        playerRegistrationState = new PlayerRegistrationState(this, audio, playerRegistrationScreen, songSelectionScreen);
         songSelectionState = new SongSelectionState(this, audio, songSelectionScreen);
         difficultySelectionState = new DifficultySelectionState(this, audio, songSelectionScreen);
         readyScreenState = new ReadyScreenState(this, audio, songSelectionScreen);
@@ -102,18 +89,10 @@ public class StartScreen implements GameState, ArcadeContext, Disposable {
     }
 
     private void loadTextures() {
-        background = new Texture(
-            Gdx.files.internal("sprites/start_screen/background.png")
-        );
-        arcadeFrame = new Texture(
-            Gdx.files.internal("sprites/start_screen/arcade_frame.png")
-        );
-        foregroundStatic = new Texture(
-            Gdx.files.internal("sprites/start_screen/foreground_static.png")
-        );
-        foregroundMoving = new Texture(
-            Gdx.files.internal("sprites/start_screen/foreground_moving.png")
-        );
+        background = new Texture(Gdx.files.internal("sprites/start_screen/background.png"));
+        arcadeFrame = new Texture(Gdx.files.internal("sprites/start_screen/arcade_frame.png"));
+        foregroundStatic = new Texture(Gdx.files.internal("sprites/start_screen/foreground_static.png"));
+        foregroundMoving = new Texture(Gdx.files.internal("sprites/start_screen/foreground_moving.png"));
     }
 
     @Override
@@ -174,13 +153,7 @@ public class StartScreen implements GameState, ArcadeContext, Disposable {
         batch.draw(foregroundStatic, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
         // Layer 5: Foreground bergerak
-        batch.draw(
-            foregroundMoving,
-            movingX,
-            movingY + offsetY,
-            movingWidth,
-            movingHeight
-        );
+        batch.draw(foregroundMoving, movingX, movingY + offsetY, movingWidth, movingHeight);
 
         // Layer 6: Arcade Focus Blackout
         if (current != null) {

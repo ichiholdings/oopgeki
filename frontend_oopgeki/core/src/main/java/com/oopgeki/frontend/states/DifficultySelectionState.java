@@ -5,25 +5,13 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.oopgeki.frontend.commands.KeySource;
 import com.oopgeki.frontend.screens.SongMenuActions;
 
-/**
- * Arcade state for choosing a difficulty under the currently selected song.
- */
 public class DifficultySelectionState extends AbstractSongMenuState {
 
-    public DifficultySelectionState(
-        ArcadeContext context,
-        ArcadeAudio audio,
-        SongMenuActions songMenu
-    ) {
+    public DifficultySelectionState(ArcadeContext context, ArcadeAudio audio, SongMenuActions songMenu) {
         this(context, audio, songMenu, KeySource.GDX);
     }
 
-    DifficultySelectionState(
-        ArcadeContext context,
-        ArcadeAudio audio,
-        SongMenuActions songMenu,
-        KeySource keys
-    ) {
+    DifficultySelectionState(ArcadeContext context, ArcadeAudio audio, SongMenuActions songMenu, KeySource keys) {
         super(context, audio, songMenu, keys);
         bindings()
             .bind(this::closeDifficulty, Input.Keys.A, Input.Keys.LEFT)

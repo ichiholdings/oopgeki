@@ -9,9 +9,7 @@ public class BackgroundMusicManager {
     private float volume = 0.5f;
 
     public BackgroundMusicManager() {
-        bgm = Gdx.audio.newMusic(
-            Gdx.files.internal("music/bgm/main_bgm.ogg")
-        );
+        bgm = Gdx.audio.newMusic(Gdx.files.internal("music/bgm/main_bgm.ogg"));
 
         bgm.setLooping(true);
         bgm.setVolume(volume);

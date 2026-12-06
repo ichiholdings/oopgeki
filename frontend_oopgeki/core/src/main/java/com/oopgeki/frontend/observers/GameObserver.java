@@ -2,10 +2,6 @@ package com.oopgeki.frontend.observers;
 
 import com.oopgeki.frontend.systems.ScoreService;
 
-/**
- * Observer interface for gameplay state changes including score, HP,
- * note/obstacle judgments, and run lifecycle events.
- */
 public interface GameObserver {
     void onScoreChanged(long newScore);
     void onHpChanged(int currentHp);

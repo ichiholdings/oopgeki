@@ -30,10 +30,6 @@ import com.oopgeki.frontend.observers.ScoreboardObserver;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Facade encapsulating gameplay subsystems: chart scheduling, entity pooling,
- * command-based input, collision mediation, scoring, and observer updates.
- */
 public class StageFacade {
     private static final int LANE_COUNT = 4;
     private static final float HIT_LINE_Y = 50f;
@@ -74,38 +70,15 @@ public class StageFacade {
     private boolean gameOver;
     private String statusText = "";
 
-    public StageFacade(
-        ScoreboardFacade scoreboard,
-        String playerName,
-        SoundEffectManager soundEffectManager,
-        ChartMusicManager chartMusicManager,
-        Runnable onReturnToMenu
-    ) {
-        this(
-            scoreboard,
-            playerName,
-            chartMusicManager,
-            new AudioObserver(soundEffectManager, chartMusicManager),
-            onReturnToMenu
-        );
+    public StageFacade(ScoreboardFacade scoreboard, String playerName, SoundEffectManager soundEffectManager, ChartMusicManager chartMusicManager, Runnable onReturnToMenu) {
+        this(scoreboard, playerName, chartMusicManager, new AudioObserver(soundEffectManager, chartMusicManager), onReturnToMenu);
     }
 
-    public StageFacade(
-        ScoreboardFacade scoreboard,
-        String playerName,
-        AudioObserver audioObserver,
-        Runnable onReturnToMenu
-    ) {
+    public StageFacade(ScoreboardFacade scoreboard, String playerName, AudioObserver audioObserver, Runnable onReturnToMenu) {
         this(scoreboard, playerName, new ChartMusicManager(), audioObserver, onReturnToMenu);
     }
 
-    public StageFacade(
-        ScoreboardFacade scoreboard,
-        String playerName,
-        ChartMusicManager chartMusicManager,
-        AudioObserver audioObserver,
-        Runnable onReturnToMenu
-    ) {
+    public StageFacade(ScoreboardFacade scoreboard, String playerName, ChartMusicManager chartMusicManager, AudioObserver audioObserver, Runnable onReturnToMenu) {
         this.playerName = playerName;
         this.chartMusicManager = chartMusicManager;
         this.audioObserver = audioObserver;
@@ -194,10 +167,6 @@ public class StageFacade {
         lastSongTime = fallbackSongTime;
     }
 
-    /**
-     * Starts the silent pre-roll. The chart clock runs from two seconds before
-     * the start of the audio so early notes fall into view before playback begins.
-     */
     public void beginCountdown() {
         if (chart == null) return;
         startCountdown = START_COUNTDOWN_SECONDS;
@@ -296,13 +265,9 @@ public class StageFacade {
         float height = screenHeight();
         font.setColor(Color.WHITE);
         if (chart != null) {
-            font.draw(batch, chart.title + "  [" + chart.difficulty + "]  " + (int) chart.bpm + " BPM",
-                15f, height - 15f);
+            font.draw(batch, chart.title + "  [" + chart.difficulty + "]  " + (int) chart.bpm + " BPM", 15f, height - 15f);
         }
-        font.draw(batch, "Score: " + hudObserver.getScore()
-                + "   HP: " + hudObserver.getHp() + "/" + hudObserver.getMaxHp()
-                + "   Combo: " + hudObserver.getCombo(),
-            15f, height - 40f);
+        font.draw(batch, "Score: " + hudObserver.getScore() + "   HP: " + hudObserver.getHp() + "/" + hudObserver.getMaxHp() + "   Combo: " + hudObserver.getCombo(), 15f, height - 40f);
         font.draw(batch, "Hit: D F J K    Move: S/L or arrows", 15f, height - 65f);
 
         if (hudObserver.hasActiveFeedback()) {
@@ -336,14 +301,7 @@ public class StageFacade {
             List<ScoreEntry> leaderboard = scoreboardObserver.getLeaderboard();
             for (int i = 0; i < leaderboard.size(); i++) {
                 ScoreEntry entry = leaderboard.get(i);
-                font.draw(
-                    batch,
-                    "#" + (i + 1)
-                        + "  " + entry.getPlayerName()
-                        + "  -  " + entry.getPoint(),
-                    15f,
-                    y
-                );
+                font.draw(batch, "#" + (i + 1) + "  " + entry.getPlayerName() + "  -  " + entry.getPoint(), 15f, y);
                 y -= 22f;
             }
         }
@@ -453,10 +411,6 @@ public class StageFacade {
         poolManager.spawnBullet("Bullet", x, y, BULLET_WIDTH, BULLET_HEIGHT, speed, damage);
     }
 
-    /**
-     * Creates the hit-zone rectangle using exactly the same position and
-     * dimensions as the rectangle rendered in renderLaneGuides().
-     */
     private Rectangle getHitZone() {
         return new Rectangle(0f, 20f, 480f, HIT_ZONE_HEIGHT);
     }

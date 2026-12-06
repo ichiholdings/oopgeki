@@ -39,9 +39,7 @@ public class PlayerRegistrationScreen implements Disposable, PlayerRegistrationA
         username = preferences.getString("username", "");
 
         FreeTypeFontGenerator generator =
-            new FreeTypeFontGenerator(
-                Gdx.files.internal("fonts/PressStart2P-Regular.ttf")
-            );
+            new FreeTypeFontGenerator(Gdx.files.internal("fonts/PressStart2P-Regular.ttf"));
 
         FreeTypeFontGenerator.FreeTypeFontParameter parameter =
             new FreeTypeFontGenerator.FreeTypeFontParameter();
@@ -158,22 +156,11 @@ public class PlayerRegistrationScreen implements Disposable, PlayerRegistrationA
         pixelFont.setColor(Color.WHITE);
     }
 
-    private void drawCentered(
-        SpriteBatch batch,
-        String text,
-        float centerX,
-        float y,
-        float scale
-    ) {
+    private void drawCentered(SpriteBatch batch, String text, float centerX, float y, float scale) {
         pixelFont.getData().setScale(scale);
         layout.setText(pixelFont, text);
 
-        pixelFont.draw(
-            batch,
-            text,
-            centerX - layout.width / 2f,
-            y
-        );
+        pixelFont.draw(batch, text, centerX - layout.width / 2f, y);
 
         pixelFont.getData().setScale(1f);
     }

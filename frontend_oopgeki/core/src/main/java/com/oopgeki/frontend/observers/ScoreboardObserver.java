@@ -7,10 +7,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Observer that automatically submits the run score and fetches the leaderboard
- * via {@link ScoreboardFacade} when a gameplay run finishes.
- */
 public class ScoreboardObserver implements GameObserver {
     private static final int DEFAULT_LEADERBOARD_LIMIT = 5;
 

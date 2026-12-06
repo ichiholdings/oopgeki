@@ -14,10 +14,6 @@ import com.oopgeki.frontend.systems.AssetManager;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Playable character entity that emits HP change notifications to registered
- * {@link GameObserver}s and observes score updates from {@link ScoreService}.
- */
 public class Player extends GameObject implements GameObserver {
     private final String name;
     private int hp;
