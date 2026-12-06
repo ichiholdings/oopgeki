@@ -4,35 +4,28 @@ OOP-Geki adalah game rhythm yang mencampur elemen dari rhythm game (menekan not 
 
 Pemain akan memiliki HP yang akan berkurang jika kena bullet tersebut. Evaluasi dari performa pemain akan ditentukan berdasarkan score: not-not yang ditekan pemain yang sesuai dengan irama lagu dan berapa kali dia terkena oleh bullet saat bermain.
 
-# Frontend
-A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
+## Kontrol:
+* Move Left/Right > S/L
+* Hit Notes > D/F/J/K
 
-This project was generated with a template including simple application launchers and an `ApplicationAdapter` extension that draws libGDX logo.
+## Petunjuk Gameplay:
+* Tekan tombol lane yang sesuai ketika note mencapai hit line.
+* Usahakan menekan note sedekat mungkin dengan timing yang tepat untuk mendapatkan score lebih tinggi.
+* Gerakkan karakter ke kiri dan kanan untuk menghindari obstacle.
+* Hindari tabrakan agar HP tidak berkurang.
+* Selesaikan lagu dengan HP yang tersisa sebanyak mungkin!
 
-## Modules 
+## Role Kelompok:
 
-- `core`: Main module with the application logic shared by all platforms.
-- `lwjgl3`: Primary desktop platform using LWJGL3; was called 'desktop' in older docs.
+### Game designed and created by Group 9:
+* Benianaus Kenneth Indarwan (2506539920), design GDG (command, observer, state, facade, mediator), and backend
+* Cristian (2506550822), design and create UI
+* Maxwell Epaphras Christian (2506588001), design main charting systems, integrate frontend and backend, added sample charts
+* Jeremi Natama Simanjuntak (2506611736), design GDG (object pool, asset, assetmanager, notes)
 
-## Gradle
-
-This project uses [Gradle](https://gradle.org/) to manage dependencies.
-The Gradle wrapper was included, so you can run Gradle tasks using `gradlew.bat` or `./gradlew` commands.
-Useful Gradle tasks and flags:
-
-- `--continue`: when using this flag, errors will not stop the tasks from running.
-- `--daemon`: thanks to this flag, Gradle daemon will be used to run chosen tasks.
-- `--offline`: when using this flag, cached dependency archives will be used.
-- `--refresh-dependencies`: this flag forces validation of all dependencies. Useful for snapshot versions.
-- `build`: builds sources and archives of every project.
-- `cleanEclipse`: removes Eclipse project data.
-- `cleanIdea`: removes IntelliJ project data.
-- `clean`: removes `build` folders, which store compiled classes and built archives.
-- `eclipse`: generates Eclipse project data.
-- `idea`: generates IntelliJ project data.
-- `lwjgl3:jar`: builds application's runnable jar, which can be found at `lwjgl3/build/libs`.
-- `lwjgl3:run`: starts the application.
-- `test`: runs unit tests (if any).
-
-Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should be replaced with the ID of a specific project.
-For example, `core:clean` removes `build` folder only from the `core` project.
+## Credits:
+* Game Engine: libGDX (libgdx.com)
+* Font: Press Start 2P (Google Fonts / CodeMan38)
+* Backend Framework: Spring Boot (spring.io)
+* Database: Supabase (supabase.com)
+* Build System: Gradle (gradle.org)
