@@ -38,6 +38,7 @@ public class StageFacade {
     private static final float HIT_ZONE_HEIGHT = 100f;
     private static final float PLAYER_Y = 50f;
     private static final float NOTE_LANE_MARGIN = 8f;
+    private static final float NOTE_HEIGHT = 80f;
     private static final float BULLET_WIDTH = 18f;
     private static final float BULLET_HEIGHT = 48f;
     private static final float START_COUNTDOWN_SECONDS = 2f;
@@ -184,19 +185,19 @@ public class StageFacade {
         statusText = "";
         scoreService.notifyGameStarted(chart.title, player.getMaxHp());
 
-        chartRuntime = new ChartRuntime(chart, noteSpawnY(), HIT_LINE_Y, bulletSpawnY(), PLAYER_Y);
-        fallbackSongTime = -chart.offset;
+        chartRuntime = new ChartRuntime(chart, noteSpawnY(), noteHitY(), bulletSpawnY(), PLAYER_Y);
+        fallbackSongTime = 0f;
         lastSongTime = fallbackSongTime;
     }
 
     /**
      * Starts the silent pre-roll. The chart clock runs from two seconds before
-     * the first beat so early notes fall into view before audio begins.
+     * the start of the audio so early notes fall into view before playback begins.
      */
     public void beginCountdown() {
         if (chart == null) return;
         startCountdown = START_COUNTDOWN_SECONDS;
-        fallbackSongTime = -chart.offset - START_COUNTDOWN_SECONDS;
+        fallbackSongTime = -START_COUNTDOWN_SECONDS;
         lastSongTime = fallbackSongTime;
     }
 
@@ -373,6 +374,10 @@ public class StageFacade {
         return screenHeight() + 120f;
     }
 
+    private float noteHitY() {
+        return HIT_LINE_Y - NOTE_HEIGHT / 2f;
+    }
+
     private float bulletSpawnY() {
         return screenHeight() + 20f;
     }
@@ -385,7 +390,7 @@ public class StageFacade {
         float time;
         if (useMusicClock && chartMusicManager != null) {
             if (chartMusicManager.isPlaying()) {
-                time = chartMusicManager.getPosition() - chart.offset;
+                time = chartMusicManager.getPosition();
             } else {
                 time = lastSongTime + delta;
             }
@@ -421,10 +426,10 @@ public class StageFacade {
         float noteWidth = Math.max(1f, laneWidth - NOTE_LANE_MARGIN * 2f);
         float x = event.lane.column * laneWidth + NOTE_LANE_MARGIN;
 
-        float y = HIT_LINE_Y + (hitTime - songTime) * chart.noteSpeed;
+        float y = noteHitY() + (hitTime - songTime) * chart.noteSpeed;
         y = Math.min(y, noteSpawnY());
 
-        poolManager.spawnNotes(1, event.lane, hitTime, x, y, noteWidth, 80f, chart.noteSpeed);
+        poolManager.spawnNotes(1, event.lane, hitTime, x, y, noteWidth, NOTE_HEIGHT, chart.noteSpeed);
     }
 
     private void spawnBullet(BulletEvent event, float songTime) {
