@@ -1,7 +1,9 @@
 Bear5.png
+audio/about_10_hours_of_making_breakcore.ogg
 audio/bgm_Catastrophe in Bhava-agra.wav
 bullet.png
 characters/character.png
+charts/About10HoursOfMakingBreakcore.json
 charts/Tutorial.json
 fonts/PressStart2P-Regular.ttf
 libgdx.png
