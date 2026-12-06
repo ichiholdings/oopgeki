@@ -112,7 +112,7 @@ public class Main extends ApplicationAdapter {
         if (env != null && !env.isBlank()) {
             return env.trim();
         }
-        return "Reimu Hakurei";
+        return "JOHN DOE";
     }
 
     @Override

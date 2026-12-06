@@ -54,7 +54,7 @@ public class AssetManager {
     public void init() {
         registerTextureRegion("bullet", "bullet.png", 408, 276, 208, 472);
         registerTextureRegion("notes", "notes.png", 178, 207, 844, 482);
-        registerTextureRegion("player", "Bear5.png", 17, 30, 463, 435);
+        registerTextureRegion("player", "Bear5.png", 17, 30, 500, 500);
     }
 
     public void dispose() {

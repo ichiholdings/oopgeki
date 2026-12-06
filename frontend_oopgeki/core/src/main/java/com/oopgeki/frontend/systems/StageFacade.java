@@ -1,3 +1,4 @@
+
 package com.oopgeki.frontend.systems;
 
 import com.badlogic.gdx.Gdx;
@@ -5,6 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.oopgeki.frontend.objects.GameObject;
@@ -35,7 +37,10 @@ import java.util.List;
 public class StageFacade {
     private static final int LANE_COUNT = 4;
     private static final float HIT_LINE_Y = 50f;
-    private static final float HIT_ZONE_HEIGHT = 100f;
+    private static final float NOTE_HEIGHT = 80f;
+    private static final float HIT_ZONE_MARGIN = 10f;
+    private static final float HIT_ZONE_HEIGHT = NOTE_HEIGHT + HIT_ZONE_MARGIN * 2f;
+    private static final float NOTE_MISS_WINDOW = 0.18f;
     private static final float PLAYER_Y = 50f;
     private static final float NOTE_LANE_MARGIN = 8f;
     private static final float NOTE_HEIGHT = 80f;
@@ -280,11 +285,11 @@ public class StageFacade {
             float x = i * laneWidth;
             shapeRenderer.line(x, 0, x, height);
         }
+        shapeRenderer.end();
 
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(Color.YELLOW);
-        shapeRenderer.line(0, HIT_LINE_Y, width, HIT_LINE_Y);
-        shapeRenderer.line(0, HIT_LINE_Y - HIT_ZONE_HEIGHT / 2f, width, HIT_LINE_Y - HIT_ZONE_HEIGHT / 2f);
-        shapeRenderer.line(0, HIT_LINE_Y + HIT_ZONE_HEIGHT / 2f, width, HIT_LINE_Y + HIT_ZONE_HEIGHT / 2f);
+        shapeRenderer.rect(0, 20, 480f, HIT_ZONE_HEIGHT);
         shapeRenderer.end();
     }
 
@@ -418,7 +423,7 @@ public class StageFacade {
 
     private void spawnNote(NoteEvent event, float songTime) {
         float hitTime = chart.secondsOf(event.beat);
-        if (hitTime < songTime - ScoreService.HIT_WINDOW) {
+        if (hitTime < songTime - NOTE_MISS_WINDOW) {
             return;
         }
 
@@ -449,8 +454,16 @@ public class StageFacade {
         poolManager.spawnBullet("Bullet", x, y, BULLET_WIDTH, BULLET_HEIGHT, speed, damage);
     }
 
+    /**
+     * Creates the hit-zone rectangle using exactly the same position and
+     * dimensions as the rectangle rendered in renderLaneGuides().
+     */
+    private Rectangle getHitZone() {
+        return new Rectangle(0f, 20f, 480f, HIT_ZONE_HEIGHT);
+    }
+
     private void judgeLane(int lane) {
-        collisionReferee.judgeLane(lane, poolManager, scoreService, lastSongTime);
+        collisionReferee.judgeLane(lane, getHitZone(), poolManager, scoreService);
     }
 
     private void executeCommands(List<Command> commands) {

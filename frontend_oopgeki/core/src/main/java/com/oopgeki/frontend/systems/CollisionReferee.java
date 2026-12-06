@@ -1,19 +1,26 @@
+
 package com.oopgeki.frontend.systems;
 
+import com.badlogic.gdx.math.Rectangle;
 import com.oopgeki.frontend.objects.Notes;
 import com.oopgeki.frontend.objects.Obstacle;
 import com.oopgeki.frontend.objects.Player;
 
 /**
  * Mediator that centralizes collision resolution and note-hit judgment
- * between {@link Player}, {@link Pool} entities, and {@link ScoreService}.
+ * between Player, Pool entities, and ScoreService.
  */
 public class CollisionReferee {
 
     /**
      * Evaluates bullet-to-player collisions and missed notes for the current frame.
      */
-    public void resolveCollisions(Player player, Pool pool, ScoreService scoreService, float songTime) {
+    public void resolveCollisions(
+        Player player,
+        Pool pool,
+        ScoreService scoreService,
+        float songTime) {
+
         if (player == null || pool == null || scoreService == null) {
             return;
         }
@@ -23,6 +30,7 @@ public class CollisionReferee {
                 if (bullet.hasHitPlayer()) {
                     continue;
                 }
+
                 if (!bullet.getHitbox().overlaps(player.getHitbox())) {
                     continue;
                 }
@@ -45,30 +53,43 @@ public class CollisionReferee {
     }
 
     /**
-     * Judges the closest unscored note in the given lane against {@link ScoreService#HIT_WINDOW}.
+     * Judges the closest unscored note in the given lane using
+     * the pixel overlap between the note and player's hit zone.
      *
-     * @return the resulting {@link ScoreService.HitJudgment}, or {@code null} if no note was in range
+     * @return resulting HitJudgment, or null if no note qualifies.
      */
-    public ScoreService.HitJudgment judgeLane(int lane, Pool pool, ScoreService scoreService, float songTime) {
-        if (pool == null || scoreService == null) {
+    public ScoreService.HitJudgment judgeLane(
+        int lane,
+        Rectangle hitZone,
+        Pool pool,
+        ScoreService scoreService) {
+
+        if (hitZone == null || pool == null || scoreService == null) {
             return null;
         }
 
         Notes best = null;
-        float bestDifference = Float.MAX_VALUE;
+        float bestOverlap = 0f;
 
         for (Notes note : pool.getActiveNotes()) {
+
             if (note.hasScored()) {
                 continue;
             }
-            if (note.getLane() == null || note.getLane().column != lane) {
+
+            if (note.getLane() == null ||
+                note.getLane().column != lane) {
                 continue;
             }
 
-            float difference = Math.abs(songTime - note.getHitTimeSeconds());
-            if (difference <= ScoreService.HIT_WINDOW && difference < bestDifference) {
+            float overlap = scoreService.calculateOverlap(
+                note.getHitbox(),
+                hitZone
+            );
+
+            if (overlap >= ScoreService.OK_THRESHOLD && overlap > bestOverlap) {
                 best = note;
-                bestDifference = difference;
+                bestOverlap = overlap;
             }
         }
 
@@ -76,7 +97,8 @@ public class CollisionReferee {
             return null;
         }
 
-        ScoreService.HitJudgment judgment = scoreService.recordNoteHit(bestDifference);
+        ScoreService.HitJudgment judgment = scoreService.recordNoteHit(best.getHitbox(), hitZone);
+
         if (judgment != null) {
             best.setScored(judgment.getPoints());
         }
