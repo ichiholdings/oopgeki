@@ -26,10 +26,10 @@ public class Player extends GameObject implements GameObserver {
     private static Texture whitePixel;
     private final List<GameObserver> observers = new ArrayList<>();
 
-    private float x = 30f;
-    private float y = 50f;
-    private final float width = 20f;
-    private final float height = 20f;
+    private float x = 480f/2 - 50f/2;
+    private float y = 30f;
+    private final float width = 50f;
+    private final float height = 50f;
     private float speed = 300f;
 
     public Player(String name) {

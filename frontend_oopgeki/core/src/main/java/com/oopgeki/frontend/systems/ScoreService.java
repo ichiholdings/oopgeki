@@ -1,5 +1,7 @@
+
 package com.oopgeki.frontend.systems;
 
+import com.badlogic.gdx.math.Rectangle;
 import com.oopgeki.frontend.observers.GameObserver;
 
 import java.util.ArrayList;
@@ -7,18 +9,21 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Centralized score manager and Observable subject for scoring, timing
- * judgments, combo tracking, and run lifecycle notifications.
+ * Centralized score manager and Observable subject.
+ * Uses pixel-based collision overlap for note judgments.
  */
 public class ScoreService {
-    public static final float PERFECT_WINDOW = 0.06f;
-    public static final float GOOD_WINDOW = 0.12f;
-    public static final float HIT_WINDOW = 0.18f;
-    public static final int OBSTACLE_PENALTY = 1;
 
-    /**
-     * Timing judgment tiers for note hits.
-     */
+    // Note dimensions
+    public static final float NOTE_HEIGHT = 80f;
+
+    // Pixel-based judgment thresholds
+    public static final float PERFECT_THRESHOLD = 80f;
+    public static final float GOOD_THRESHOLD = 40f;
+    public static final float OK_THRESHOLD = 10f;
+
+    public static final int OBSTACLE_PENALTY = 10;
+
     public enum HitJudgment {
         PERFECT(3, "PERFECT"),
         GOOD(2, "GOOD"),
@@ -44,11 +49,13 @@ public class ScoreService {
     private long score;
     private int combo;
     private int maxCombo;
+
     private int perfectCount;
     private int goodCount;
     private int okCount;
     private int missCount;
     private int obstacleHitCount;
+
     private final List<GameObserver> observers = new ArrayList<>();
 
     public ScoreService() {
@@ -74,30 +81,63 @@ public class ScoreService {
     }
 
     /**
-     * Evaluates a timing offset against the configured hit windows.
-     *
-     * @return matching {@link HitJudgment}, or {@code null} if outside {@link #HIT_WINDOW}
+     * Calculates the vertical pixel overlap between a note
+     * and the player's hit zone.
      */
-    public HitJudgment judgeTiming(float timeDifferenceSeconds) {
-        float absDiff = Math.abs(timeDifferenceSeconds);
-        if (absDiff <= PERFECT_WINDOW) {
+    public float calculateOverlap(Rectangle noteBounds, Rectangle hitZone) {
+        if (noteBounds == null || hitZone == null) {
+            return 0f;
+        }
+
+        // No horizontal collision means no hit.
+        if (noteBounds.x + noteBounds.width <= hitZone.x ||
+            hitZone.x + hitZone.width <= noteBounds.x) {
+            return 0f;
+        }
+
+        float noteTop = noteBounds.y + noteBounds.height;
+        float hitZoneTop = hitZone.y + hitZone.height;
+
+        float overlap = Math.min(noteTop, hitZoneTop)
+            - Math.max(noteBounds.y, hitZone.y);
+
+        return Math.max(0f, overlap);
+    }
+
+    /**
+     * Determines the judgment based on pixel overlap.
+     */
+    public HitJudgment judgePixelOverlap(float overlapPixels) {
+
+        if (overlapPixels >= PERFECT_THRESHOLD) {
             return HitJudgment.PERFECT;
         }
-        if (absDiff <= GOOD_WINDOW) {
+
+        if (overlapPixels >= GOOD_THRESHOLD) {
             return HitJudgment.GOOD;
         }
-        if (absDiff <= HIT_WINDOW) {
+
+        if (overlapPixels >= OK_THRESHOLD) {
             return HitJudgment.OK;
         }
+
         return null;
     }
 
     /**
-     * Judges a note hit by timing difference, updates score/combo/counters,
-     * and notifies all registered observers.
+     * Detects a note hit using rectangle collision.
+     *
+     * @return HitJudgment, or null if overlap is below 10 pixels.
      */
-    public HitJudgment recordNoteHit(float timeDifferenceSeconds) {
-        HitJudgment judgment = judgeTiming(timeDifferenceSeconds);
+    public HitJudgment recordNoteHit(
+        Rectangle noteBounds,
+        Rectangle hitZone) {
+
+        float overlap = calculateOverlap(noteBounds, hitZone);
+
+        HitJudgment judgment = judgePixelOverlap(overlap);
+
+        // Not enough overlap to register a hit.
         if (judgment == null) {
             return null;
         }
@@ -109,14 +149,25 @@ public class ScoreService {
         }
 
         combo++;
+
         if (combo > maxCombo) {
             maxCombo = combo;
         }
 
         int points = judgment.getPoints();
         score += points;
+
         notifyObservers(observer -> observer.onScoreChanged(score));
-        notifyObservers(observer -> observer.onNoteJudged(judgment, points, score, combo));
+
+        notifyObservers(observer ->
+            observer.onNoteJudged(
+                judgment,
+                points,
+                score,
+                combo
+            )
+        );
+
         return judgment;
     }
 
@@ -127,16 +178,19 @@ public class ScoreService {
     public void noteHit(long points) {
         if (points > 0) {
             combo++;
+
             if (combo > maxCombo) {
                 maxCombo = combo;
             }
         }
+
         changeScore(points);
     }
 
     public void recordNoteMiss() {
         combo = 0;
         missCount++;
+
         notifyObservers(observer -> observer.onNoteMissed(missCount));
     }
 
@@ -148,12 +202,21 @@ public class ScoreService {
         combo = 0;
         obstacleHitCount++;
         score -= OBSTACLE_PENALTY;
+
         notifyObservers(observer -> observer.onScoreChanged(score));
-        notifyObservers(observer -> observer.onObstacleHit(OBSTACLE_PENALTY, damage, score));
+
+        notifyObservers(observer ->
+            observer.onObstacleHit(
+                OBSTACLE_PENALTY,
+                damage,
+                score
+            )
+        );
     }
 
     public void changeScore(long amount) {
         score += amount;
+
         notifyObservers(observer -> observer.onScoreChanged(score));
     }
 
@@ -169,12 +232,15 @@ public class ScoreService {
         score = 0;
         combo = 0;
         maxCombo = 0;
+
         perfectCount = 0;
         goodCount = 0;
         okCount = 0;
         missCount = 0;
         obstacleHitCount = 0;
-        notifyObservers(observer -> observer.onScoreChanged(score));
+
+        notifyObservers(observer ->
+            observer.onScoreChanged(score));
     }
 
     private void notifyObservers(Consumer<GameObserver> event) {
