@@ -1,7 +1,7 @@
 package com.oopgeki.frontend.observers;
 
-import com.oopgeki.frontend.Player;
-import com.oopgeki.frontend.ScoreService;
+import com.oopgeki.frontend.objects.Player;
+import com.oopgeki.frontend.systems.ScoreService;
 import com.oopgeki.frontend.network.ScoreboardFacade;
 import org.junit.jupiter.api.Test;
 

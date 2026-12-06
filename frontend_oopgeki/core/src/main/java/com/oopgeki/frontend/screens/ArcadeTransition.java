@@ -10,7 +10,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Color;
 
-public class ArcadeTransition implements Disposable {
+public class ArcadeTransition implements Disposable, ArcadeTransitionActions {
 
     // Resolusi layar game
     private static final int SCREEN_WIDTH = 480;

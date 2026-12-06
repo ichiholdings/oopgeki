@@ -1,6 +1,6 @@
 package com.oopgeki.frontend.observers;
 
-import com.oopgeki.frontend.ScoreService;
+import com.oopgeki.frontend.systems.ScoreService;
 import com.oopgeki.frontend.audio.ChartMusicManager;
 import com.oopgeki.frontend.audio.SoundEffectManager;
 

@@ -5,16 +5,18 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.utils.ScreenUtils;
 import com.oopgeki.frontend.audio.BackgroundMusicManager;
 import com.oopgeki.frontend.audio.ChartMusicManager;
 import com.oopgeki.frontend.audio.SoundEffectManager;
 import com.oopgeki.frontend.chart.ChartException;
 import com.oopgeki.frontend.chart.ChartLibrary;
 import com.oopgeki.frontend.network.ScoreboardFacade;
-import com.oopgeki.frontend.screens.ArcadeState;
 import com.oopgeki.frontend.screens.CharacterGuideScreen;
 import com.oopgeki.frontend.screens.StartScreen;
+import com.oopgeki.frontend.states.CharacterGuideState;
+import com.oopgeki.frontend.states.GameState;
+import com.oopgeki.frontend.states.GameplayState;
+import com.oopgeki.frontend.states.StateMachine;
 import com.oopgeki.frontend.systems.AssetManager;
 import com.oopgeki.frontend.systems.StageFacade;
 
@@ -29,11 +31,13 @@ public class Main extends ApplicationAdapter {
 
     private StartScreen startScreen;
     private CharacterGuideScreen characterGuideScreen;
-    private boolean showingCharacterGuide = false;
+    private CharacterGuideState characterGuideState;
+    private GameplayState gameplayState;
+    private final StateMachine<GameState> stateMachine = new StateMachine<>();
+
     private BackgroundMusicManager backgroundMusicManager;
     private SoundEffectManager soundEffectManager;
     private ChartMusicManager chartMusicManager;
-    private ArcadeState currentScreen = ArcadeState.START_SCREEN;
 
     @Override
     public void create() {
@@ -62,23 +66,25 @@ public class Main extends ApplicationAdapter {
             playerName,
             soundEffectManager,
             chartMusicManager,
-            this::returnToStartScreen
+            () -> stateMachine.transitionTo(startScreen)
         );
         loadChartLibrary();
 
         startScreen = new StartScreen(backgroundMusicManager, soundEffectManager, chartLibrary);
-
         characterGuideScreen = new CharacterGuideScreen(soundEffectManager);
-        characterGuideScreen.setOnContinue(() -> {
-            showingCharacterGuide = false;
-            stageFacade.beginCountdown();
-        });
+
+        characterGuideState = new CharacterGuideState(
+            stageFacade,
+            characterGuideScreen,
+            startScreen::getSelectedChart
+        );
+        gameplayState = new GameplayState(stageFacade);
 
         startScreen.setOnPlayerRegistered(stageFacade::setPlayerName);
-        startScreen.setOnLevelEnter(this::enterSelectedLevel);
+        startScreen.setOnLevelEnter(() -> stateMachine.transitionTo(characterGuideState));
+        characterGuideScreen.setOnContinue(() -> stateMachine.transitionTo(gameplayState));
 
-        backgroundMusicManager.play();
-        currentScreen = ArcadeState.START_SCREEN;
+        stateMachine.transitionTo(startScreen);
     }
 
     private void loadChartLibrary() {
@@ -97,19 +103,6 @@ public class Main extends ApplicationAdapter {
         }
     }
 
-    private void enterSelectedLevel() {
-        currentScreen = ArcadeState.GAMEPLAY;
-        stageFacade.loadChart(startScreen.getSelectedChart());
-        characterGuideScreen.reset();
-        showingCharacterGuide = true;
-    }
-
-    private void returnToStartScreen() {
-        showingCharacterGuide = false;
-        startScreen.reset();
-        currentScreen = ArcadeState.START_SCREEN;
-    }
-
     private static String resolvePlayerName() {
         String prop = System.getProperty("oopgeki.playerName");
         if (prop != null && !prop.isBlank()) {
@@ -126,28 +119,14 @@ public class Main extends ApplicationAdapter {
     public void render() {
         float delta = Gdx.graphics.getDeltaTime();
 
-        if (currentScreen == ArcadeState.START_SCREEN) {
-            ScreenUtils.clear(0, 0, 0, 1);
-            batch.begin();
-            startScreen.render(batch, delta);
-            batch.end();
-            return;
+        GameState current = stateMachine.getCurrentState();
+        if (current != null) {
+            current.update(delta);
         }
 
-        if (!showingCharacterGuide) {
-            stageFacade.update(delta);
-            if (currentScreen != ArcadeState.GAMEPLAY) {
-                return;
-            }
-        }
-
-        stageFacade.render(batch, shapeRenderer, font);
-
-        if (showingCharacterGuide) {
-            characterGuideScreen.update(delta);
-            batch.begin();
-            characterGuideScreen.render(batch);
-            batch.end();
+        GameState activeAfterUpdate = stateMachine.getCurrentState();
+        if (activeAfterUpdate != null) {
+            activeAfterUpdate.render(batch, shapeRenderer, font);
         }
     }
 

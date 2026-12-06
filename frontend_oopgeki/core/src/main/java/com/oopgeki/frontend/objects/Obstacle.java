@@ -1,4 +1,4 @@
-package com.oopgeki.frontend;
+package com.oopgeki.frontend.objects;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;

@@ -1,4 +1,4 @@
-package com.oopgeki.frontend;
+package com.oopgeki.frontend.systems;
 
 import com.oopgeki.frontend.observers.GameObserver;
 

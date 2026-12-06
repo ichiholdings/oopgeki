@@ -1,6 +1,7 @@
 package com.oopgeki.frontend;
 
 import com.oopgeki.frontend.observers.GameObserver;
+import com.oopgeki.frontend.systems.ScoreService;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

@@ -1,7 +1,7 @@
 package com.oopgeki.frontend.commands;
 
 import com.badlogic.gdx.Input;
-import com.oopgeki.frontend.Player;
+import com.oopgeki.frontend.objects.Player;
 
 import java.util.ArrayList;
 import java.util.List;

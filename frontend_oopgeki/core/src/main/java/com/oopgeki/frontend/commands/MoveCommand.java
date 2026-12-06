@@ -1,6 +1,6 @@
 package com.oopgeki.frontend.commands;
 
-import com.oopgeki.frontend.Player;
+import com.oopgeki.frontend.objects.Player;
 
 import java.util.function.Supplier;
 

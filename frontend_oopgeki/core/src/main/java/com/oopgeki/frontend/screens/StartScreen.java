@@ -1,30 +1,36 @@
 package com.oopgeki.frontend.screens;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.ScreenUtils;
 import com.oopgeki.frontend.audio.BackgroundMusicManager;
 import com.oopgeki.frontend.audio.SoundEffectManager;
 import com.oopgeki.frontend.chart.Chart;
 import com.oopgeki.frontend.chart.ChartLibrary;
-import com.oopgeki.frontend.commands.Command;
-import com.oopgeki.frontend.commands.CommandBindings;
-import com.oopgeki.frontend.commands.KeySource;
-
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.GlyphLayout;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import com.badlogic.gdx.utils.Disposable;
+import com.oopgeki.frontend.states.ArcadeAudio;
+import com.oopgeki.frontend.states.ArcadeContext;
+import com.oopgeki.frontend.states.ArcadeState;
+import com.oopgeki.frontend.states.ArcadeTransitionState;
+import com.oopgeki.frontend.states.DifficultySelectionState;
+import com.oopgeki.frontend.states.GameState;
+import com.oopgeki.frontend.states.PlayerRegistrationState;
+import com.oopgeki.frontend.states.ReadyScreenState;
+import com.oopgeki.frontend.states.SongSelectionState;
+import com.oopgeki.frontend.states.StartMenuState;
+import com.oopgeki.frontend.states.StateMachine;
 
 import java.util.function.Consumer;
 
-public class StartScreen implements Disposable {
+/**
+ * Arcade cabinet host acting as both a top-level {@link GameState} and the
+ * {@link ArcadeContext} managing transitions between menu {@link ArcadeState}s.
+ */
+public class StartScreen implements GameState, ArcadeContext, Disposable {
 
-    // Resolusi game
     private static final int SCREEN_WIDTH = 480;
     private static final int SCREEN_HEIGHT = 800;
 
@@ -34,47 +40,30 @@ public class StartScreen implements Disposable {
     private Texture foregroundStatic;
     private Texture foregroundMoving;
 
-    // Animasi layar arcade
-    private Texture arcadeAnimationTexture;
-    private Animation<TextureRegion> arcadeAnimation;
-    private float animationTime = 0f;
-
     // Animasi foreground
     private float time = 0f;
-    private float movingX = 0f;
-    private float movingY = 0f;
-    private float movingWidth = 480f;
-    private float movingHeight = 800f;
+    private float lastDelta = 0f;
+    private final float movingX = 0f;
+    private final float movingY = 0f;
+    private final float movingWidth = 480f;
+    private final float movingHeight = 800f;
 
-    // Font dan pengaturan teks
-    private BitmapFont pixelFont;
-    private final GlyphLayout textLayout = new GlyphLayout();
+    private final ArcadeAudio audio;
+    private final StateMachine<ArcadeState> stateMachine = new StateMachine<>();
 
-    private float textAreaX = 65f;
-    private float textAreaWidth = 350f;
+    private final SongSelectionScreen songSelectionScreen;
+    private final PlayerRegistrationScreen playerRegistrationScreen;
+    private final ArcadeTransition arcadeTransition;
 
-    // Animasi teks berkedip
-    private float blinkTimer = 0f;
-    private boolean showText = true;
+    private final StartMenuState startMenuState;
+    private final PlayerRegistrationState playerRegistrationState;
+    private final SongSelectionState songSelectionState;
+    private final DifficultySelectionState difficultySelectionState;
+    private final ReadyScreenState readyScreenState;
+    private final ArcadeTransitionState arcadeTransitionState;
 
-    // State menu arcade
-    private ArcadeState arcadeState = ArcadeState.START_SCREEN;
-
-    // Song selection
-    private SongSelectionScreen songSelectionScreen;
-
-    // Player registration
-    private PlayerRegistrationScreen playerRegistrationScreen;
     private Consumer<String> onPlayerRegistered;
-
-    // Arcade transition
-    private ArcadeTransition arcadeTransition;
     private Runnable onLevelEnter;
-    private boolean transitionNotified = false;
-
-    private final BackgroundMusicManager backgroundMusicManager;
-    private final SoundEffectManager soundEffectManager;
-    private final Command startSongSelectionCommand = this::enterPlayerRegistration;
 
     public StartScreen(
         BackgroundMusicManager backgroundMusicManager,
@@ -88,258 +77,101 @@ public class StartScreen implements Disposable {
         SoundEffectManager soundEffectManager,
         ChartLibrary chartLibrary
     ) {
-        this.backgroundMusicManager = backgroundMusicManager;
-        this.soundEffectManager = soundEffectManager;
+        this.audio = ArcadeAudio.fromManagers(backgroundMusicManager, soundEffectManager);
 
         loadTextures();
-        loadArcadeAnimation();
-        loadFont();
 
-        // Inisialisasi arcade transition
         arcadeTransition = new ArcadeTransition();
-
-        // Inisialisasi player registration
         playerRegistrationScreen = new PlayerRegistrationScreen(soundEffectManager);
+        songSelectionScreen = new SongSelectionScreen(chartLibrary);
 
-        playerRegistrationScreen.setOnBackToStartScreen(
-            this::returnToStartScreen
+        startMenuState = new StartMenuState(this, audio);
+        playerRegistrationState = new PlayerRegistrationState(
+            this, audio, playerRegistrationScreen, songSelectionScreen
         );
+        songSelectionState = new SongSelectionState(this, audio, songSelectionScreen);
+        difficultySelectionState = new DifficultySelectionState(this, audio, songSelectionScreen);
+        readyScreenState = new ReadyScreenState(this, audio, songSelectionScreen);
+        arcadeTransitionState = new ArcadeTransitionState(this, audio, arcadeTransition);
 
-        // Inisialisasi song selection
-        songSelectionScreen = new SongSelectionScreen(
-            backgroundMusicManager,
-            soundEffectManager,
-            chartLibrary
-        );
-
-        songSelectionScreen.setOnBackToRegistration(
-            this::enterPlayerRegistration
-        );
-
-        // Callback ketika player memilih YES
-        songSelectionScreen.setOnYesConfirmed(
-            arcadeTransition::start
-        );
-    }
-
-    private void enterPlayerRegistration() {
-        soundEffectManager.playMenuMove();
-
-        arcadeState = ArcadeState.PLAYER_REGISTRATION;
-    }
-
-    private void returnToStartScreen() {
-        soundEffectManager.playMenuMove();
-        songSelectionScreen.resetSelection();
-
-        arcadeState = ArcadeState.START_SCREEN;
-
-        backgroundMusicManager.setVolume(0.5f);
-        backgroundMusicManager.play();
-
-        animationTime = 0f;
-        blinkTimer = 0f;
-        showText = true;
-    }
-
-    private void completePlayerRegistration(String username) {
-
-        // Mengirim username ke Main
-        if (onPlayerRegistered != null) {
-            onPlayerRegistered.accept(username);
-        }
-
-        // Lanjut ke Song Selection
-        enterSongSelection();
-    }
-
-    public void setOnPlayerRegistered(Consumer<String> callback) {
-        this.onPlayerRegistered = callback;
+        playerRegistrationScreen.setOnBackToStartScreen(() -> {
+            audio.playMenuMove();
+            songSelectionScreen.resetSelection();
+            showStartMenu();
+        });
     }
 
     private void loadTextures() {
-
         background = new Texture(
-            Gdx.files.internal(
-                "sprites/start_screen/background.png"
-            )
+            Gdx.files.internal("sprites/start_screen/background.png")
         );
-
         arcadeFrame = new Texture(
-            Gdx.files.internal(
-                "sprites/start_screen/arcade_frame.png"
-            )
+            Gdx.files.internal("sprites/start_screen/arcade_frame.png")
         );
-
         foregroundStatic = new Texture(
-            Gdx.files.internal(
-                "sprites/start_screen/foreground_static.png"
-            )
+            Gdx.files.internal("sprites/start_screen/foreground_static.png")
         );
-
         foregroundMoving = new Texture(
-            Gdx.files.internal(
-                "sprites/start_screen/foreground_moving.png"
-            )
+            Gdx.files.internal("sprites/start_screen/foreground_moving.png")
         );
     }
 
-    private void loadArcadeAnimation() {
-
-        arcadeAnimationTexture = new Texture(
-            Gdx.files.internal(
-                "sprites/start_screen/arcade_animation.png"
-            )
-        );
-
-        // Memisahkan sprite sheet menjadi frame
-        TextureRegion[][] regions = TextureRegion.split(
-            arcadeAnimationTexture,
-            SCREEN_WIDTH,
-            SCREEN_HEIGHT
-        );
-
-        TextureRegion[] frames = new TextureRegion[91];
-
-        int index = 0;
-
-        // 13 kolom dan 7 baris
-        for (int row = 0; row < 7; row++) {
-            for (int col = 0; col < 13; col++) {
-                frames[index++] = regions[row][col];
-            }
-        }
-
-        // Animasi berdurasi 6,06 detik
-        arcadeAnimation = new Animation<>(
-            6.06f / 91f,
-            frames
-        );
-
-        arcadeAnimation.setPlayMode(
-            Animation.PlayMode.LOOP
-        );
+    @Override
+    public void enter() {
+        reset();
     }
 
-    private void loadFont() {
-
-        FreeTypeFontGenerator generator =
-            new FreeTypeFontGenerator(
-                Gdx.files.internal(
-                    "fonts/PressStart2P-Regular.ttf"
-                )
-            );
-
-        FreeTypeFontGenerator.FreeTypeFontParameter parameter =
-            new FreeTypeFontGenerator.FreeTypeFontParameter();
-
-        parameter.size = 8;
-        parameter.color = Color.WHITE;
-        parameter.magFilter = Texture.TextureFilter.Nearest;
-        parameter.minFilter = Texture.TextureFilter.Nearest;
-
-        pixelFont = generator.generateFont(parameter);
-
-        generator.dispose();
-    }
-
-    private void enterSongSelection() {
-        // SFX Press Any Key
-        soundEffectManager.playMenuMove();
-
-        songSelectionScreen.resetSelection();
-
-        // Mengurangi volume main BGM
-        backgroundMusicManager.setVolume(0.25f);
-
-        // Masuk ke Song Selection
-        arcadeState = ArcadeState.SONG_SELECTION;
-    }
-
-    private void handleInput() {
-        if (arcadeState == ArcadeState.START_SCREEN) {
-
-            if (KeySource.GDX.isKeyJustPressed(Input.Keys.ANY_KEY)) {
-                startSongSelectionCommand.execute();
-            }
-
-        } else if (arcadeState == ArcadeState.PLAYER_REGISTRATION) {
-
-            String username = playerRegistrationScreen.handleInput();
-
-            if (username != null) {
-                completePlayerRegistration(username);
-            }
+    @Override
+    public void exit() {
+        songSelectionScreen.stopPreview();
+        ArcadeState current = stateMachine.getCurrentState();
+        if (current != null) {
+            current.exit();
         }
     }
 
-    private void update(float delta) {
-
-        // Waktu animasi foreground
+    @Override
+    public void update(float delta) {
+        lastDelta = delta;
         time += delta;
 
-        // Animasi Start Screen
-        if (arcadeState == ArcadeState.START_SCREEN) {
-
-            animationTime += delta;
-            blinkTimer += delta;
-
-            if (blinkTimer >= 0.7f) {
-                showText = !showText;
-                blinkTimer -= 0.7f;
-            }
+        ArcadeState active = stateMachine.getCurrentState();
+        if (active != null) {
+            active.handleInput();
         }
-
-        // Update arcade transition
-        if (arcadeTransition.isActive()) {
-            arcadeTransition.update(delta);
-
-            if (arcadeTransition.isFinished() && !transitionNotified) {
-                transitionNotified = true;
-
-                backgroundMusicManager.stop();
-
-                if (onLevelEnter != null) {
-                    onLevelEnter.run();
-                }
-            }
+        active = stateMachine.getCurrentState();
+        if (active != null) {
+            active.update(delta);
         }
     }
 
-    public void render(SpriteBatch batch, float delta) {
+    @Override
+    public void render(SpriteBatch batch, ShapeRenderer shapeRenderer, BitmapFont font) {
+        ScreenUtils.clear(0, 0, 0, 1);
+        batch.begin();
+        renderCabinet(batch, lastDelta);
+        batch.end();
+    }
 
-        handleInput();
-        update(delta);
-
+    private void renderCabinet(SpriteBatch batch, float delta) {
         // Gerakan foreground secara vertikal
         float offsetY = (float) Math.sin(time * 1.2f) * 10f;
 
+        ArcadeState current = stateMachine.getCurrentState();
+
         // Layer 1: Background
-        batch.draw(
-            background,
-            0, 0,
-            SCREEN_WIDTH,
-            SCREEN_HEIGHT
-        );
+        batch.draw(background, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
         // Layer 2: Konten layar arcade
-        renderArcadeContent(batch, delta);
+        if (current != null) {
+            current.renderScreen(batch, delta);
+        }
 
         // Layer 3: Arcade frame
-        batch.draw(
-            arcadeFrame,
-            0, 0,
-            SCREEN_WIDTH,
-            SCREEN_HEIGHT
-        );
+        batch.draw(arcadeFrame, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
         // Layer 4: Foreground statis
-        batch.draw(
-            foregroundStatic,
-            0, 0,
-            SCREEN_WIDTH,
-            SCREEN_HEIGHT
-        );
+        batch.draw(foregroundStatic, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
         // Layer 5: Foreground bergerak
         batch.draw(
@@ -351,76 +183,57 @@ public class StartScreen implements Disposable {
         );
 
         // Layer 6: Arcade Focus Blackout
-        if (arcadeTransition.isActive()) {
-            arcadeTransition.renderScreenEffect(batch);
+        if (current != null) {
+            current.renderOverlay(batch);
         }
     }
 
-    private void renderArcadeContent(
-        SpriteBatch batch,
-        float delta
-    ) {
+    @Override
+    public void showStartMenu() {
+        stateMachine.transitionTo(startMenuState);
+    }
 
-        // Transisi aktif atau sudah selesai
-        if (arcadeTransition.isActive()
-            || arcadeTransition.isFinished()) {
+    @Override
+    public void showPlayerRegistration() {
+        stateMachine.transitionTo(playerRegistrationState);
+    }
 
-            arcadeTransition.render(batch);
-            return;
-        }
+    @Override
+    public void showSongSelection() {
+        stateMachine.transitionTo(songSelectionState);
+    }
 
-        // Start Screen
-        if (arcadeState == ArcadeState.START_SCREEN) {
+    @Override
+    public void showDifficultySelection() {
+        stateMachine.transitionTo(difficultySelectionState);
+    }
 
-            TextureRegion currentFrame =
-                arcadeAnimation.getKeyFrame(animationTime);
+    @Override
+    public void showReadyScreen() {
+        stateMachine.transitionTo(readyScreenState);
+    }
 
-            batch.draw(
-                currentFrame,
-                0,
-                0,
-                SCREEN_WIDTH,
-                SCREEN_HEIGHT
-            );
+    @Override
+    public void showArcadeTransition() {
+        stateMachine.transitionTo(arcadeTransitionState);
+    }
 
-            renderStartPrompt(batch);
-
-        } else if (arcadeState == ArcadeState.PLAYER_REGISTRATION) {
-
-            songSelectionScreen.renderRegistrationBackground(batch, delta);
-            playerRegistrationScreen.render(batch);
-
-        } else {
-
-            songSelectionScreen.render(batch, delta);
+    @Override
+    public void onPlayerRegistered(String username) {
+        if (onPlayerRegistered != null) {
+            onPlayerRegistered.accept(username);
         }
     }
 
-    private void renderStartPrompt(SpriteBatch batch) {
-
-        if (!showText) {
-            return;
+    @Override
+    public void enterGameplay() {
+        if (onLevelEnter != null) {
+            onLevelEnter.run();
         }
+    }
 
-        String prompt = "PRESS ANY KEY TO START";
-
-        // Menghitung ukuran teks
-        textLayout.setText(pixelFont, prompt);
-
-        // Menempatkan teks di tengah layar arcade
-        float promptX = textAreaX +
-            (textAreaWidth - textLayout.width) / 2f;
-
-        float promptY = 350f;
-
-        pixelFont.setColor(Color.WHITE);
-
-        pixelFont.draw(
-            batch,
-            prompt,
-            promptX,
-            promptY
-        );
+    public void setOnPlayerRegistered(Consumer<String> callback) {
+        this.onPlayerRegistered = callback;
     }
 
     public void setOnLevelEnter(Runnable onLevelEnter) {
@@ -439,34 +252,26 @@ public class StartScreen implements Disposable {
         return songSelectionScreen.getSelectedDifficulty();
     }
 
+    public ArcadeState getCurrentArcadeState() {
+        return stateMachine.getCurrentState();
+    }
+
     public void reset() {
         arcadeTransition.reset();
-        transitionNotified = false;
         songSelectionScreen.resetSelection();
-        arcadeState = ArcadeState.START_SCREEN;
-        animationTime = 0f;
-        blinkTimer = 0f;
-        showText = true;
-        backgroundMusicManager.setVolume(0.5f);
-        backgroundMusicManager.play();
+        stateMachine.resetTo(startMenuState);
     }
 
     @Override
     public void dispose() {
-
         background.dispose();
         arcadeFrame.dispose();
         foregroundStatic.dispose();
         foregroundMoving.dispose();
 
-        arcadeAnimationTexture.dispose();
-
-        pixelFont.dispose();
-
+        startMenuState.dispose();
         songSelectionScreen.dispose();
-
         playerRegistrationScreen.dispose();
-
         arcadeTransition.dispose();
     }
 }
