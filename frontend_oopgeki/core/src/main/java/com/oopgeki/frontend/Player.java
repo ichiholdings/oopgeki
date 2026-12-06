@@ -1,19 +1,29 @@
 package com.oopgeki.frontend;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.oopgeki.frontend.observers.GameObserver;
 import com.oopgeki.frontend.systems.AssetManager;
 
-public class Player extends GameObject {
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Playable character entity that emits HP change notifications to registered
+ * {@link GameObserver}s and observes score updates from {@link ScoreService}.
+ */
+public class Player extends GameObject implements GameObserver {
     private final String name;
     private int hp;
     private final int maxHp;
     private long score;
     private static Texture whitePixel;
+    private final List<GameObserver> observers = new ArrayList<>();
 
     private float x = 30f;
     private float y = 50f;
@@ -30,13 +40,27 @@ public class Player extends GameObject {
         this.hp = hp;
         this.maxHp = hp;
         this.score = score;
-        if (whitePixel == null) {
+        if (whitePixel == null && Gdx.gl != null) {
             Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
             pixmap.setColor(Color.WHITE);
             pixmap.fill();
             whitePixel = new Texture(pixmap);
             pixmap.dispose();
         }
+    }
+
+    public void addObserver(GameObserver observer) {
+        if (observer != null && observer != this && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    public void removeObserver(GameObserver observer) {
+        observers.remove(observer);
+    }
+
+    public void clearObservers() {
+        observers.clear();
     }
 
     @Override
@@ -56,7 +80,36 @@ public class Player extends GameObject {
     public void update(float delta) { }
 
     public void takeDamage(int amount) {
-        hp = Math.max(0, hp - Math.max(0, amount));
+        int clampedDamage = Math.max(0, amount);
+        int updatedHp = Math.max(0, hp - clampedDamage);
+        if (updatedHp != hp) {
+            hp = updatedHp;
+            notifyHpChanged();
+        }
+    }
+
+    public void setHp(int hp) {
+        int updatedHp = Math.max(0, Math.min(maxHp, hp));
+        if (updatedHp != this.hp) {
+            this.hp = updatedHp;
+            notifyHpChanged();
+        }
+    }
+
+    private void notifyHpChanged() {
+        for (GameObserver observer : new ArrayList<>(observers)) {
+            observer.onHpChanged(hp);
+        }
+    }
+
+    @Override
+    public void onScoreChanged(long newScore) {
+        this.score = newScore;
+    }
+
+    @Override
+    public void onHpChanged(int currentHp) {
+        // Player is the source of its own HP state.
     }
 
     public boolean isDead() {

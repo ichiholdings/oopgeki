@@ -10,6 +10,7 @@ public class SoundEffectManager implements Disposable {
     private final Sound levelOpen;
     private final Sound menuConfirm;
     private final Sound readyMove;
+    private final Sound itemPickup;
 
     // Volume seluruh SFX
     private float volume = 1.5f;
@@ -31,6 +32,10 @@ public class SoundEffectManager implements Disposable {
         readyMove = Gdx.audio.newSound(
             Gdx.files.internal("sfx/menu/ready_move.wav")
         );
+
+        itemPickup = (Gdx.files != null && Gdx.files.internal("sfx_items_pickup.wav").exists())
+            ? Gdx.audio.newSound(Gdx.files.internal("sfx_items_pickup.wav"))
+            : null;
     }
 
     // SFX 1: Navigasi umum, start, dan back
@@ -53,6 +58,13 @@ public class SoundEffectManager implements Disposable {
         readyMove.play(volume);
     }
 
+    // Gameplay SFX: Note hit / obstacle pickup
+    public void playItemPickup() {
+        if (itemPickup != null) {
+            itemPickup.play(1.4f);
+        }
+    }
+
     // Mengatur volume SFX
     public void setVolume(float volume) {
         this.volume = Math.max(0f, Math.min(1f, volume));
@@ -69,5 +81,8 @@ public class SoundEffectManager implements Disposable {
         levelOpen.dispose();
         menuConfirm.dispose();
         readyMove.dispose();
+        if (itemPickup != null) {
+            itemPickup.dispose();
+        }
     }
 }
